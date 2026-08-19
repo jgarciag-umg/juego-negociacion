@@ -1018,7 +1018,7 @@ function renderTablero(estado, onSeleccionarCategoria) {
   document.getElementById('btn-girar-rueda').disabled = !quedanCategorias;
 }
 
-function renderPregunta(pregunta, contexto, onResponder) {
+function renderPregunta(pregunta, contexto, onResponder, comodines) {
   document.getElementById('indicador-pregunta').textContent =
     `Pregunta ${contexto.indice + 1} de ${contexto.total} · ${contexto.categoria.nombre}`;
   document.getElementById('texto-pregunta').textContent = pregunta.pregunta;
@@ -1037,8 +1037,9 @@ function renderPregunta(pregunta, contexto, onResponder) {
     contenedorOpciones.appendChild(boton);
   });
 
-  ['btn-comodin-mitad', 'btn-comodin-experto', 'btn-comodin-pasar'].forEach((id) => {
-    document.getElementById(id).disabled = false;
+  const idPorComodin = { mitad: 'btn-comodin-mitad', experto: 'btn-comodin-experto', pasar: 'btn-comodin-pasar' };
+  Object.entries(idPorComodin).forEach(([clave, id]) => {
+    document.getElementById(id).disabled = !comodines[clave];
   });
 
   actualizarCronometro(contexto.tiempoRestante, contexto.duracion, contexto.alertaEn);
@@ -1528,7 +1529,7 @@ const juego = crearJuego({
   onPreguntaMostrada(pregunta, contexto) {
     preguntaActualElegida = null;
     mostrarPantalla('pantalla-pregunta');
-    renderPregunta(pregunta, contexto, responderPregunta);
+    renderPregunta(pregunta, contexto, responderPregunta, juego.obtenerEstado().comodines);
   },
 
   onTiempoActualizado(segundosRestantes, alertaEn) {
