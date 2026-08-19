@@ -1,0 +1,1689 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>¿Sabías qué?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&display=swap" rel="stylesheet">
+<style>
+:root {
+  --color-fondo: #FFF6E9;
+  --color-texto: #1f2933;
+  --color-primario: #2F4858;
+  --color-primario-claro: #33658A;
+  --color-acento: #F26419;
+  --color-exito: #2e7d32;
+  --color-error: #c62828;
+  --color-borde: #d4dae0;
+  --color-tinta: #16130f;
+  --color-papel: #fffaf2;
+  --fuente-comic: 'Bangers', 'Segoe UI', system-ui, sans-serif;
+  --radio: 16px;
+  --borde-comic: 3px solid var(--color-tinta);
+  --sombra: 6px 6px 0 var(--color-tinta);
+  --sombra-chica: 4px 4px 0 var(--color-tinta);
+  font-size: 16px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: linear-gradient(160deg, #FFC24D 0%, #FB8B24 45%, #F2540B 100%);
+  color: var(--color-texto);
+  line-height: 1.5;
+  position: relative;
+  min-height: 100vh;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(rgba(0, 0, 0, 0.12) 1.6px, transparent 1.6px);
+  background-size: 16px 16px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+#app {
+  position: relative;
+  z-index: 1;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.pantalla { display: none; }
+.pantalla.activa { display: block; }
+.oculto { display: none !important; }
+
+.tarjeta {
+  background: var(--color-papel);
+  border-radius: var(--radio);
+  border: var(--borde-comic);
+  box-shadow: var(--sombra);
+  padding: 2rem;
+}
+
+h1, h2, h3 {
+  color: var(--color-primario);
+  font-family: var(--fuente-comic);
+  letter-spacing: 0.5px;
+  line-height: 1.2;
+}
+
+.boton {
+  font-family: var(--fuente-comic);
+  font-size: 1.15rem;
+  letter-spacing: 0.5px;
+  padding: 0.7rem 1.5rem;
+  border-radius: 999px;
+  border: var(--borde-comic);
+  box-shadow: var(--sombra-chica);
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.boton:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--color-tinta); }
+.boton:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--color-tinta); }
+.boton:focus-visible { outline: 3px solid var(--color-primario-claro); outline-offset: 2px; }
+.boton:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+
+.boton-primario { background: var(--color-acento); color: #fff; }
+.boton-primario::before { content: '⚡'; margin-right: 0.35rem; }
+
+.boton-secundario { background: var(--color-papel); color: var(--color-primario); }
+
+.boton-comodin {
+  background: var(--color-papel);
+  color: var(--color-primario-claro);
+  border: 2px solid var(--color-tinta);
+  box-shadow: 3px 3px 0 var(--color-tinta);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 0.5rem 0.9rem;
+}
+.boton-comodin:disabled { text-decoration: line-through; box-shadow: none; }
+
+/* Portada */
+.portada { text-align: center; }
+.titulo-comic {
+  display: inline-block;
+  position: relative;
+  background: var(--color-papel);
+  border: 4px solid var(--color-tinta);
+  border-radius: 30px;
+  padding: 1.1rem 2rem;
+  margin: 0 0 1.5rem;
+  box-shadow: var(--sombra);
+  font-size: 2.4rem;
+  color: var(--color-acento);
+  transform: rotate(-1.5deg);
+}
+.titulo-comic::before, .titulo-comic::after {
+  content: '';
+  position: absolute;
+  left: 46px;
+  width: 0; height: 0;
+  border-style: solid;
+}
+.titulo-comic::before {
+  bottom: -24px;
+  border-width: 17px 13px 0 13px;
+  border-color: var(--color-tinta) transparent transparent transparent;
+}
+.titulo-comic::after {
+  bottom: -18px;
+  border-width: 13px 10px 0 10px;
+  border-color: var(--color-papel) transparent transparent transparent;
+}
+.subtitulo { max-width: 40ch; margin: 1.5rem auto 2rem; }
+.acciones-portada { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+/* Modal */
+.modal {
+  position: fixed; inset: 0;
+  background: rgba(15, 23, 30, 0.55);
+  display: flex; align-items: center; justify-content: center;
+  padding: 1rem;
+  z-index: 20;
+}
+.modal-contenido {
+  background: var(--color-papel);
+  border-radius: var(--radio);
+  border: var(--borde-comic);
+  box-shadow: var(--sombra);
+  padding: 2rem;
+  max-width: 480px;
+  width: 100%;
+}
+.lista-instrucciones { padding-left: 1.2rem; }
+.lista-instrucciones li { margin-bottom: 0.5rem; }
+
+.cuna-ganada { text-align: center; }
+
+/* Tablero */
+.encabezado-partida {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+.rueda-envoltura { position: relative; width: 180px; flex: 0 0 180px; }
+.rueda-puntero {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 12px solid transparent;
+  border-right: 12px solid transparent;
+  border-top: 20px solid var(--color-tinta);
+  z-index: 2;
+}
+.rueda-puntero::after {
+  content: '';
+  position: absolute;
+  top: -19px;
+  left: -8px;
+  width: 0;
+  height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-top: 13px solid var(--color-acento);
+}
+.rueda-contenedor {
+  width: 180px;
+  transition: transform 3.2s cubic-bezier(0.15, 0.85, 0.15, 1);
+}
+.tablero-encabezado-categorias {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.tablero-encabezado-categorias h2 { margin: 0; }
+#btn-girar-rueda:disabled { opacity: 0.5; cursor: not-allowed; }
+.rueda-svg { width: 100%; height: auto; overflow: visible; }
+.rueda-base-sombra { fill: #E0A100; }
+.rueda-base { fill: #FFC738; stroke: var(--color-tinta); stroke-width: 4; }
+.cuna { stroke: var(--color-tinta); stroke-width: 3; stroke-linejoin: round; transition: fill 0.3s; }
+.marcador { font-weight: 600; }
+.comodines-disponibles { display: flex; gap: 0.4rem; margin-top: 0.5rem; }
+.comodines-disponibles span {
+  font-size: 0.75rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  background: #eef2f5;
+}
+
+.gauge-boton {
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  background: var(--color-papel);
+  border: 3px solid var(--color-tinta);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra-chica);
+  padding: 0.6rem 0.9rem 0.5rem;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.gauge-boton:hover { transform: translate(-1px, -1px); box-shadow: 6px 6px 0 var(--color-tinta); }
+.gauge-boton:focus-visible { outline: 3px solid var(--color-primario-claro); outline-offset: 2px; }
+.gauge-svg { width: 110px; height: auto; display: block; }
+.gauge-arco { fill: none; stroke: url(#gauge-gradiente); stroke-width: 14; stroke-linecap: round; }
+.gauge-aguja { stroke: var(--color-tinta); stroke-width: 5; stroke-linecap: round; transition: transform 0.6s ease; }
+.gauge-eje { fill: var(--color-tinta); }
+.gauge-etiqueta { font-size: 0.7rem; color: #52606d; margin-top: -0.6rem; }
+.gauge-valor-texto { font-family: var(--fuente-comic); font-size: 1.2rem; color: var(--color-primario); }
+
+.tarjetas-categorias {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+.tarjeta-categoria {
+  border-radius: var(--radio);
+  border: 3px solid var(--color-tinta);
+  box-shadow: var(--sombra-chica);
+  background: var(--color-papel);
+  padding: 1rem;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.tarjeta-categoria:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 6px 6px 0 var(--color-tinta); }
+.tarjeta-categoria:disabled { opacity: 0.65; cursor: default; box-shadow: none; }
+.tarjeta-categoria .nombre-categoria { font-weight: 700; display: block; margin-bottom: 0.4rem; }
+.tarjeta-categoria .progreso-categoria { font-size: 0.85rem; color: #52606d; }
+.tarjeta-categoria .franja-color { display: block; height: 6px; border-radius: 4px; margin-bottom: 0.6rem; }
+
+/* Pregunta */
+.cronometro-fila {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  margin-bottom: 1rem;
+}
+.cronometro-contenedor { width: 92px; }
+.cronometro-svg { width: 100%; height: auto; display: block; overflow: visible; }
+.cronometro-corona { fill: var(--color-primario); stroke: var(--color-tinta); stroke-width: 3; stroke-linejoin: round; }
+.cronometro-boton { fill: var(--color-tinta); }
+.cronometro-aro-negro { fill: var(--color-tinta); }
+.cronometro-aro-blanco { fill: var(--color-papel); stroke: var(--color-tinta); stroke-width: 2; }
+.cronometro-cara { fill: var(--color-acento); stroke: var(--color-tinta); stroke-width: 3; transition: fill 0.3s; }
+.cronometro-marca { stroke: var(--color-tinta); stroke-width: 2.5; stroke-linecap: round; }
+.cronometro-mano { stroke: var(--color-tinta); stroke-width: 4; stroke-linecap: round; transition: fill 0.3s, stroke 0.3s; }
+.cronometro-eje { fill: var(--color-tinta); }
+#cronometro.alerta .cronometro-cara { fill: var(--color-error); }
+#cronometro.alerta .cronometro-mano { stroke: var(--color-papel); }
+.cronometro-texto {
+  font-family: var(--fuente-comic);
+  font-size: 1.3rem;
+  color: var(--color-primario);
+  margin: 0;
+}
+
+.pregunta-tarjeta { padding: 1.5rem; }
+.indicador-pregunta { font-weight: 600; color: #52606d; margin: 0 0 0.5rem; text-align: center; }
+.texto-pregunta { margin-top: 0; }
+
+.opciones-pregunta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.75rem;
+  margin: 1.5rem 0;
+}
+.opcion {
+  text-align: left;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radio);
+  border: 3px solid var(--color-tinta);
+  box-shadow: var(--sombra-chica);
+  background: var(--color-papel);
+  cursor: pointer;
+  font: inherit;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.opcion:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 6px 6px 0 var(--color-tinta); }
+.opcion:disabled { cursor: default; }
+.opcion .num-opcion { font-weight: 700; margin-right: 0.5rem; }
+.opcion.oculta-5050 { visibility: hidden; }
+.opcion.correcta { border-color: var(--color-exito); background: #e8f5e9; }
+.opcion.incorrecta { border-color: var(--color-error); background: #fdecea; }
+
+.fila-comodines { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
+.pista-experto {
+  background: #fff8e1;
+  border: 2px solid var(--color-tinta);
+  border-left: 6px solid var(--color-acento);
+  padding: 0.7rem 1rem;
+  border-radius: 6px;
+}
+
+/* Retroalimentación */
+.resultado-respuesta { font-family: var(--fuente-comic); font-size: 1.8rem; letter-spacing: 0.5px; }
+.resultado-respuesta.correcta { color: var(--color-exito); }
+.resultado-respuesta.incorrecta { color: var(--color-error); }
+.puntos-ganados { font-weight: 600; color: var(--color-primario-claro); }
+.explicacion-contenedor {
+  background: #f4f6f8;
+  border: 2px solid var(--color-tinta);
+  border-radius: var(--radio);
+  padding: 1rem;
+  margin: 1rem 0 1.5rem;
+}
+.fuente-explicacion { font-style: italic; color: #52606d; margin-bottom: 0; }
+
+/* Resultados */
+.resumen-resultados {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 1rem;
+  margin: 1rem 0 2rem;
+}
+.resumen-resultados .dato { text-align: center; background: #f4f6f8; border: 2px solid var(--color-tinta); border-radius: var(--radio); padding: 1rem; }
+.resumen-resultados .dato .valor { font-family: var(--fuente-comic); font-size: 1.8rem; color: var(--color-primario); display: block; }
+
+.diagnostico-categorias { display: flex; flex-direction: column; gap: 0.8rem; margin-bottom: 2rem; }
+.diagnostico-item { border-radius: var(--radio); border: 2px solid var(--color-tinta); padding: 0.9rem 1rem; }
+.diagnostico-item .fila-cabecera { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; flex-wrap: wrap; gap: 0.5rem; }
+.diagnostico-item .etiqueta { font-size: 0.8rem; padding: 0.15rem 0.6rem; border-radius: 999px; font-weight: 700; color: #fff; }
+.diagnostico-item .barra-progreso { height: 8px; background: var(--color-borde); border-radius: 999px; overflow: hidden; margin: 0.4rem 0; }
+.diagnostico-item .barra-progreso-relleno { height: 100%; }
+.diagnostico-item a { color: var(--color-primario-claro); }
+
+.historial-resultados { margin-bottom: 1.5rem; }
+.historial-mensaje { color: #52606d; }
+.historial-nota {
+  font-size: 0.8rem;
+  color: #8a5a00;
+  background: #fff8e1;
+  border: 2px solid var(--color-tinta);
+  border-radius: 8px;
+  padding: 0.5rem 0.7rem;
+  margin: 0 0 0.75rem;
+}
+.historial-tendencia {
+  margin: 0 0 1rem;
+  font-family: var(--fuente-comic);
+  font-size: 1.1rem;
+  letter-spacing: 0.3px;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.historial-tendencia.mejora { color: var(--color-exito); }
+.historial-tendencia.retroceso { color: var(--color-error); }
+.historial-tendencia.neutral { color: var(--color-primario); }
+
+.historial-compacto {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  background: #f4f6f8;
+  border: 2px solid var(--color-tinta);
+  border-radius: var(--radio);
+  padding: 0.7rem 0.9rem;
+}
+.historial-mini-punto { font-weight: 700; font-size: 0.9rem; padding: 0.15rem 0.5rem; border-radius: 999px; background: #fff; border: 2px solid var(--color-borde); }
+.historial-mini-punto.mejora { border-color: var(--color-exito); color: var(--color-exito); }
+.historial-mini-punto.retroceso { border-color: var(--color-error); color: var(--color-error); }
+.historial-mini-flecha { color: #8a8a8a; }
+
+.historial-tabla-contenedor { overflow-x: auto; border: 3px solid var(--color-tinta); border-radius: var(--radio); }
+.historial-tabla { width: 100%; border-collapse: collapse; background: var(--color-papel); font-size: 0.9rem; }
+.historial-tabla th, .historial-tabla td { padding: 0.6rem 0.8rem; text-align: center; white-space: nowrap; }
+.historial-tabla thead { background: var(--color-primario); }
+.historial-tabla th { color: #fff; font-family: var(--fuente-comic); font-weight: normal; letter-spacing: 0.3px; }
+.historial-tabla tbody tr:not(:last-child) { border-bottom: 2px solid var(--color-borde); }
+.historial-tabla tbody tr.historial-fila-actual { background: #fff3e6; }
+.historial-celda-puntaje { font-weight: 700; }
+.historial-cambio { font-weight: 700; }
+.historial-cambio.mejora { color: var(--color-exito); }
+.historial-cambio.retroceso { color: var(--color-error); }
+.historial-cambio.neutral { color: #8a8a8a; }
+
+.acciones-resultados { text-align: center; margin-top: 1rem; }
+
+/* Responsive */
+@media (max-width: 480px) {
+  .rueda-envoltura { flex-basis: 100%; }
+  .encabezado-partida { justify-content: center; text-align: center; }
+  .gauge-boton { margin-left: 0; }
+}
+
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.pantalla.activa {
+  animation: aparecer 0.35s ease-out;
+}
+
+@keyframes puntosFlotantes {
+  0% { opacity: 0; transform: translateY(6px) scale(0.9); }
+  40% { opacity: 1; transform: translateY(0) scale(1.05); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.puntos-ganados {
+  animation: puntosFlotantes 0.5s ease-out;
+}
+
+.cuna-ganada {
+  animation: aparecer 0.4s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pantalla.activa, .puntos-ganados, .cuna-ganada {
+    animation: none;
+  }
+}
+</style>
+</head>
+<body>
+
+<main id="app">
+
+  <!-- [1] PORTADA -->
+  <section id="pantalla-portada" class="pantalla activa" aria-live="polite">
+    <div class="tarjeta portada">
+      <h1 class="titulo-comic">¿Sabías qué?</h1>
+      <p class="subtitulo">Pon a prueba lo aprendido en negociación táctica y estratégica: seis categorías, dieciocho preguntas, un diagnóstico final.</p>
+      <div class="acciones-portada">
+        <button id="btn-jugar" class="boton boton-primario">Jugar</button>
+        <button id="btn-como-se-juega" class="boton boton-secundario">Cómo se juega</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- [2] INSTRUCCIONES -->
+  <div id="modal-instrucciones" class="modal oculto" role="dialog" aria-modal="true" aria-labelledby="titulo-instrucciones">
+    <div class="modal-contenido">
+      <h2 id="titulo-instrucciones">Cómo se juega</h2>
+      <ul class="lista-instrucciones">
+        <li>Elige el orden en que atacas las seis categorías del tablero.</li>
+        <li>Responde 3 preguntas por categoría; acertar al menos 2 te da la cuña.</li>
+        <li>Tienes 25 segundos por pregunta y un puntaje que baja mientras más tardas.</li>
+        <li>Cada respuesta muestra de inmediato la explicación y su fuente.</li>
+        <li>Tienes tres comodines, uno de cada tipo, para usar durante la partida: 50/50, Consulta al experto y Pasar.</li>
+      </ul>
+      <button id="btn-cerrar-instrucciones" class="boton boton-primario">Entendido</button>
+    </div>
+  </div>
+
+  <!-- Historial de partidas (marcador de los últimos 5 resultados) -->
+  <div id="modal-historial" class="modal oculto" role="dialog" aria-modal="true" aria-labelledby="titulo-historial">
+    <div class="modal-contenido">
+      <h2 id="titulo-historial">Tus últimos resultados</h2>
+      <div id="historial-resultados-modal" class="historial-resultados"></div>
+      <button id="btn-cerrar-historial" class="boton boton-primario">Cerrar</button>
+    </div>
+  </div>
+
+  <!-- [4] TABLERO -->
+  <section id="pantalla-tablero" class="pantalla">
+    <div class="encabezado-partida">
+      <div class="rueda-envoltura">
+        <div class="rueda-puntero" aria-hidden="true"></div>
+        <div id="rueda-contenedor" class="rueda-contenedor" aria-label="Progreso de la rueda"></div>
+      </div>
+      <div class="marcador">
+        <p>Puntaje: <span id="marcador-puntaje">0</span></p>
+        <p>Racha: <span id="marcador-racha">0</span></p>
+        <div class="comodines-disponibles" id="comodines-disponibles"></div>
+      </div>
+      <button id="btn-gauge-progreso" class="gauge-boton" title="Ver tus últimos resultados" aria-haspopup="dialog">
+        <svg id="gauge-svg" class="gauge-svg" viewBox="0 0 140 100" aria-hidden="true">
+          <defs>
+            <linearGradient id="gauge-gradiente" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#c62828" />
+              <stop offset="50%" stop-color="#F6AE2D" />
+              <stop offset="100%" stop-color="#2e7d32" />
+            </linearGradient>
+          </defs>
+          <path class="gauge-arco" d="M 14 82 A 56 56 0 0 1 126 82" />
+          <line id="gauge-aguja" class="gauge-aguja" x1="70" y1="82" x2="70" y2="36" />
+          <circle class="gauge-eje" cx="70" cy="82" r="6" />
+        </svg>
+        <span class="gauge-etiqueta">Tu progreso</span>
+        <span id="gauge-valor-texto" class="gauge-valor-texto">—</span>
+      </button>
+    </div>
+    <div class="tablero-encabezado-categorias">
+      <h2>Elige una categoría</h2>
+      <button id="btn-girar-rueda" class="boton boton-secundario">🎡 Girar la rueda</button>
+    </div>
+    <div id="tarjetas-categorias" class="tarjetas-categorias"></div>
+  </section>
+
+  <!-- [5] PREGUNTA -->
+  <section id="pantalla-pregunta" class="pantalla">
+    <div class="cronometro-fila">
+      <div class="cronometro-contenedor" role="img" aria-label="Tiempo restante para responder">
+        <svg id="cronometro" class="cronometro-svg" viewBox="0 0 100 110" aria-hidden="true">
+          <path class="cronometro-corona" d="M40,2 L60,2 L55,13 L45,13 Z" />
+          <circle class="cronometro-boton" cx="50" cy="12" r="4" />
+          <circle class="cronometro-aro-negro" cx="50" cy="62" r="42" />
+          <circle class="cronometro-aro-blanco" cx="50" cy="62" r="37" />
+          <circle class="cronometro-cara" cx="50" cy="62" r="32" />
+          <line class="cronometro-marca" x1="50" y1="33" x2="50" y2="37" />
+          <line class="cronometro-marca" x1="70.5" y1="41.5" x2="67.7" y2="44.3" />
+          <line class="cronometro-marca" x1="79" y1="62" x2="75" y2="62" />
+          <line class="cronometro-marca" x1="70.5" y1="82.5" x2="67.7" y2="79.7" />
+          <line class="cronometro-marca" x1="50" y1="91" x2="50" y2="87" />
+          <line class="cronometro-marca" x1="29.5" y1="82.5" x2="32.3" y2="79.7" />
+          <line class="cronometro-marca" x1="21" y1="62" x2="25" y2="62" />
+          <line class="cronometro-marca" x1="29.5" y1="41.5" x2="32.3" y2="44.3" />
+          <line id="cronometro-mano" class="cronometro-mano" x1="50" y1="62" x2="50" y2="40" />
+          <circle class="cronometro-eje" cx="50" cy="62" r="3" />
+        </svg>
+      </div>
+      <p class="cronometro-texto"><span id="cronometro-segundos">25</span>s</p>
+    </div>
+    <div class="tarjeta pregunta-tarjeta">
+      <p id="indicador-pregunta" class="indicador-pregunta"></p>
+      <h2 id="texto-pregunta" class="texto-pregunta"></h2>
+      <div id="opciones-pregunta" class="opciones-pregunta" role="group" aria-label="Opciones de respuesta"></div>
+      <div class="fila-comodines">
+        <button id="btn-comodin-mitad" class="boton boton-comodin" title="Elimina dos opciones incorrectas">50/50</button>
+        <button id="btn-comodin-experto" class="boton boton-comodin" title="Muestra una pista">Consulta al experto</button>
+        <button id="btn-comodin-pasar" class="boton boton-comodin" title="Salta la pregunta">Pasar</button>
+      </div>
+      <p id="pista-experto" class="pista-experto oculto"></p>
+    </div>
+  </section>
+
+  <!-- [6] RETROALIMENTACIÓN -->
+  <section id="pantalla-retroalimentacion" class="pantalla" aria-live="polite">
+    <div class="tarjeta retroalimentacion">
+      <p id="resultado-respuesta" class="resultado-respuesta"></p>
+      <p id="puntos-ganados" class="puntos-ganados"></p>
+      <div id="explicacion-contenedor" class="explicacion-contenedor">
+        <p id="texto-explicacion"></p>
+        <p id="fuente-explicacion" class="fuente-explicacion"></p>
+      </div>
+      <button id="btn-continuar" class="boton boton-primario">Continuar</button>
+    </div>
+  </section>
+
+  <!-- [7] CUÑA GANADA -->
+  <div id="overlay-cuna" class="modal oculto" role="status" aria-live="polite">
+    <div class="modal-contenido cuna-ganada">
+      <h2 id="titulo-cuna-ganada"></h2>
+      <p id="texto-cuna-ganada"></p>
+      <button id="btn-seguir-cuna" class="boton boton-primario">Seguir</button>
+    </div>
+  </div>
+
+  <!-- [8] RESULTADOS Y DIAGNÓSTICO -->
+  <section id="pantalla-resultados" class="pantalla">
+    <div class="tarjeta resultados">
+      <h2>Resultados y diagnóstico</h2>
+      <div id="resumen-resultados" class="resumen-resultados"></div>
+      <h3>Qué conviene repasar</h3>
+      <div id="diagnostico-categorias" class="diagnostico-categorias"></div>
+      <h3>Tus últimos resultados</h3>
+      <div id="historial-resultados" class="historial-resultados"></div>
+      <div class="acciones-resultados">
+        <button id="btn-jugar-de-nuevo" class="boton boton-primario">Jugar de nuevo</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script src="https://unpkg.com/gsap@3/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1/dist/confetti.browser.min.js" defer></script>
+<script>
+const BANCO_PREGUNTAS = {"categorias":[{"id":"fundamentos","nombre":"Fundamentos de la Negociación","color":"#2F4858","descripcion":"Naturaleza, tipos y lógica básica del proceso negociador."},{"id":"preparacion","nombre":"Preparación: MAAN y ZOPA","color":"#33658A","descripcion":"Análisis previo, alternativas, rangos de acuerdo y objetivos."},{"id":"tacticas","nombre":"Tácticas y Contratácticas","color":"#86BBD8","descripcion":"Maniobras de presión, influencia y sus respuestas eficaces."},{"id":"comunicacion","nombre":"Comunicación y Escucha","color":"#758E4F","descripcion":"Escucha activa, preguntas, lenguaje verbal y no verbal."},{"id":"conflicto","nombre":"Manejo de Conflicto y Emociones","color":"#F6AE2D","descripcion":"Estilos de conflicto, sesgos cognitivos y regulación emocional."},{"id":"cierre","nombre":"Ética, Acuerdo y Cierre","color":"#F26419","descripcion":"Legitimidad, formalización, implementación y conducta ética."}],"preguntas":[{"id":1,"categoria":"fundamentos","dificultad":1,"pregunta":"¿Cuál es la condición esencial que debe existir para que ocurra una negociación?","opciones":["Que las partes se conozcan previamente","Que exista interdependencia entre las partes y algún grado de conflicto de intereses","Que exista un contrato firmado con anterioridad","Que ambas partes tengan el mismo poder económico"],"respuesta_correcta":1,"explicacion":"Sin interdependencia no hay razón para negociar: cada parte obtendría lo que quiere por su cuenta. Y sin conflicto de intereses tampoco, porque bastaría con coordinarse. La negociación vive en la tensión entre ambos elementos.","fuente":"Lewicki, Barry & Saunders, Fundamentos de negociación"},{"id":2,"categoria":"fundamentos","dificultad":1,"pregunta":"En una negociación distributiva, la característica dominante es que:","opciones":["Ambas partes siempre terminan satisfechas","El valor total es fijo y lo que gana una parte lo pierde la otra","Se negocian múltiples asuntos simultáneamente","No se utilizan tácticas de presión"],"respuesta_correcta":1,"explicacion":"La negociación distributiva es de suma cero: un solo asunto, típicamente el precio, donde el reparto de valor es directo. Cada quetzal que uno cede es un quetzal que el otro gana.","fuente":"Lewicki et al."},{"id":3,"categoria":"fundamentos","dificultad":1,"pregunta":"La negociación integrativa se distingue porque busca principalmente:","opciones":["Terminar la negociación en el menor tiempo","Ganar la mayor porción posible del valor disponible","Evitar cualquier tipo de concesión","Ampliar el valor disponible antes de repartirlo"],"respuesta_correcta":3,"explicacion":"La lógica integrativa parte de que las partes valoran los asuntos de forma distinta. Al intercambiar concesiones en asuntos de distinta prioridad, el valor conjunto crece antes de dividirse.","fuente":"Fisher, Ury & Patton, Obtenga el sí"},{"id":4,"categoria":"fundamentos","dificultad":2,"pregunta":"La diferencia entre una posición y un interés es que la posición es:","opciones":["El rol jerárquico del negociador dentro de su organización","La estrategia general adoptada para la negociación","El punto máximo que la parte está dispuesta a pagar","Lo que la parte dice que quiere, mientras el interés es la razón por la que lo quiere"],"respuesta_correcta":3,"explicacion":"Las posiciones son demandas concretas y suelen ser incompatibles; los intereses son las necesidades subyacentes y con frecuencia sí admiten múltiples soluciones. Concentrarse en intereses es la vía para generar opciones.","fuente":"Fisher, Ury & Patton"},{"id":5,"categoria":"fundamentos","dificultad":2,"pregunta":"El sesgo del \"pastel fijo\" (mythical fixed pie) consiste en:","opciones":["Sobrestimar el valor de la propia oferta inicial","Repartir el acuerdo siempre en partes iguales","Ceder demasiado rápido para cerrar el trato","Suponer erróneamente que los intereses de la contraparte son opuestos a los propios en todos los asuntos"],"respuesta_correcta":3,"explicacion":"Es el obstáculo más común para crear valor: se asume que todo lo que interesa al otro perjudica a uno mismo. En la práctica suele haber asuntos donde las prioridades difieren y permiten intercambios beneficiosos.","fuente":"Bazerman & Neale"},{"id":6,"categoria":"fundamentos","dificultad":2,"pregunta":"El \"dilema del negociador\" describe la tensión entre:","opciones":["Negociar en persona o de forma remota","Delegar la negociación o conducirla personalmente","Aceptar una oferta baja o arriesgarse a no cerrar","Crear valor conjunto y reclamar valor individual"],"respuesta_correcta":3,"explicacion":"Compartir información crea valor pero expone; ocultarla protege pero limita las oportunidades de intercambio. Gestionar esa tensión, y no eliminarla, es parte central del oficio del negociador.","fuente":"Lax & Sebenius, The Manager as Negotiator"},{"id":7,"categoria":"fundamentos","dificultad":1,"pregunta":"El método de negociación de Harvard también se conoce como:","opciones":["Negociación basada en principios o por intereses","Negociación posicional dura","Negociación adversarial estructurada","Negociación de contingencia"],"respuesta_correcta":0,"explicacion":"El Programa de Negociación de Harvard propone separar personas de problema, centrarse en intereses, generar opciones de beneficio mutuo y usar criterios objetivos, en oposición al regateo posicional.","fuente":"Fisher, Ury & Patton"},{"id":8,"categoria":"fundamentos","dificultad":2,"pregunta":"¿En cuál de las siguientes situaciones es preferible NO negociar?","opciones":["Cuando existen múltiples asuntos en juego","Cuando la relación es de largo plazo","Cuando la contraparte tiene más experiencia que uno","Cuando el resultado posible es peor que la mejor alternativa disponible"],"respuesta_correcta":3,"explicacion":"Negociar tiene costos de tiempo, información y relación. Si el mejor acuerdo alcanzable es inferior a lo que se obtiene retirándose, la decisión racional es no entrar o abandonar la mesa.","fuente":"Lewicki et al."},{"id":9,"categoria":"fundamentos","dificultad":2,"pregunta":"La principal diferencia entre negociación y mediación es que en la mediación:","opciones":["El acuerdo carece de validez legal","Un tercero impone una solución obligatoria","Las partes no pueden comunicarse directamente","Interviene un tercero imparcial que facilita el proceso sin poder de decisión"],"respuesta_correcta":3,"explicacion":"El mediador facilita y estructura el diálogo, pero la decisión sigue siendo de las partes. Cuando el tercero decide de forma vinculante ya se trata de un arbitraje.","fuente":"Moore, El proceso de mediación"},{"id":10,"categoria":"fundamentos","dificultad":3,"pregunta":"En una negociación de suministro donde se discuten precio, plazo de entrega y volumen mínimo, la estrategia integrativa recomienda:","opciones":["Negociar los tres asuntos en conjunto para permitir intercambios entre prioridades distintas","Ceder en el precio para acelerar el acuerdo","Cerrar el precio primero y luego los demás asuntos por separado","Reducir la discusión únicamente al asunto más relevante"],"respuesta_correcta":0,"explicacion":"Negociar asunto por asunto convierte cada uno en un juego distributivo. Al tratarlos como paquete, el proveedor puede ceder en precio a cambio de un volumen mínimo que le da certeza de planificación.","fuente":"Lax & Sebenius"},{"id":11,"categoria":"fundamentos","dificultad":2,"pregunta":"El poder en una negociación proviene fundamentalmente de:","opciones":["La calidad de las alternativas que se tienen fuera de la mesa","La capacidad de hablar con firmeza","El tamaño de la organización que se representa","La jerarquía del negociador"],"respuesta_correcta":0,"explicacion":"Quien puede retirarse sin consecuencias graves negocia desde una posición fuerte, independientemente de su tamaño o cargo. El poder relativo es esencialmente una función de las alternativas.","fuente":"Fisher, Ury & Patton"},{"id":12,"categoria":"fundamentos","dificultad":1,"pregunta":"Una negociación de \"un solo encuentro\" (one-shot) frente a una relación continua se caracteriza porque:","opciones":["Reduce el costo reputacional de las conductas oportunistas","Impide el uso de criterios objetivos","Exige mayor inversión en la relación","Siempre produce mejores acuerdos"],"respuesta_correcta":0,"explicacion":"Sin expectativa de interacción futura, el incentivo a comportarse de forma cooperativa disminuye. Por eso las relaciones repetidas suelen generar acuerdos más integrativos y sostenibles.","fuente":"Axelrod, La evolución de la cooperación"},{"id":13,"categoria":"fundamentos","dificultad":2,"pregunta":"En negociaciones multipartitas, la formación de coaliciones es relevante porque:","opciones":["Garantiza acuerdos unánimes","Reduce automáticamente el número de asuntos en discusión","Puede alterar decisivamente el equilibrio de poder aunque ningún miembro sea dominante por sí solo","Elimina la necesidad de preparación individual"],"respuesta_correcta":2,"explicacion":"Varias partes con poder limitado pueden bloquear o imponer resultados si actúan en bloque. Anticipar coaliciones probables es parte de la preparación en mesas con tres o más actores.","fuente":"Lewicki et al."},{"id":14,"categoria":"fundamentos","dificultad":3,"pregunta":"El concepto de \"negociación en la sombra\" o negociación interna se refiere a:","opciones":["Reuniones informales fuera del horario laboral","El uso de intermediarios anónimos","La negociación que cada negociador debe realizar dentro de su propia organización para obtener mandato y respaldo","Acuerdos verbales no documentados"],"respuesta_correcta":2,"explicacion":"Muchos acuerdos fracasan no en la mesa sino al regresar a casa. Alinear expectativas internas antes y durante el proceso es tan crítico como la negociación externa.","fuente":"Sebenius, Negotiating the Impossible"},{"id":15,"categoria":"fundamentos","dificultad":2,"pregunta":"Un acuerdo se considera eficiente en el sentido de Pareto cuando:","opciones":["No existe otro acuerdo posible que mejore a una parte sin perjudicar a la otra","El precio queda en el punto medio del rango","Ambas partes obtienen exactamente lo mismo","Se alcanza en el menor tiempo posible"],"respuesta_correcta":0,"explicacion":"Eficiencia y equidad son criterios distintos. Un acuerdo puede ser eficiente y aun así estar repartido de forma desigual; también puede ser igualitario y dejar valor sobre la mesa.","fuente":"Raiffa, El arte y la ciencia de la negociación"},{"id":16,"categoria":"fundamentos","dificultad":1,"pregunta":"La táctica de \"regateo posicional\" tiende a producir:","opciones":["Reducción del tiempo total de negociación","Desgaste de la relación y acuerdos subóptimos cuando hay múltiples asuntos","Mayor confianza entre las partes","Acuerdos más creativos"],"respuesta_correcta":1,"explicacion":"El regateo posicional consume tiempo, endurece los egos y desvía la atención de los intereses reales. Funciona razonablemente en transacciones simples de un solo asunto y mal en el resto.","fuente":"Fisher, Ury & Patton"},{"id":17,"categoria":"fundamentos","dificultad":3,"pregunta":"En dirección de operaciones, negociar contratos de suministro con criterios de costo total de propiedad (TCO) en lugar de precio unitario permite:","opciones":["Reducir el número de proveedores obligatoriamente","Transformar una discusión distributiva de precio en una discusión integrativa sobre calidad, logística y riesgo","Prescindir del análisis del MAAN","Eliminar la necesidad de cláusulas de penalización"],"respuesta_correcta":1,"explicacion":"Al ampliar la conversación del precio al costo total, aparecen asuntos con prioridades distintas para cada parte —tiempos de entrega, lotes, garantías— que habilitan intercambios de valor.","fuente":"Monczka et al., Purchasing and Supply Chain Management"},{"id":18,"categoria":"preparacion","dificultad":1,"pregunta":"El MAAN (BATNA) se define como:","opciones":["La oferta inicial que se presenta a la contraparte","La mejor alternativa disponible si la negociación no llega a un acuerdo","El objetivo ideal de la negociación","El precio mínimo que se está dispuesto a aceptar"],"respuesta_correcta":1,"explicacion":"MAAN significa Mejor Alternativa a un Acuerdo Negociado. Es lo que ocurre fuera de la mesa si esta falla, y constituye la referencia real para decidir si un acuerdo conviene.","fuente":"Fisher, Ury & Patton"},{"id":19,"categoria":"preparacion","dificultad":2,"pregunta":"La forma más eficaz de aumentar el poder de negociación propio antes de sentarse a la mesa es:","opciones":["Adoptar un lenguaje corporal más dominante","Fijar una oferta inicial más agresiva","Retrasar deliberadamente la primera reunión","Desarrollar y mejorar el MAAN"],"respuesta_correcta":3,"explicacion":"Conseguir una segunda cotización, un cliente alterno o un plan B operativo cambia materialmente lo que se puede exigir. El poder se construye antes de negociar, no durante.","fuente":"Fisher, Ury & Patton"},{"id":20,"categoria":"preparacion","dificultad":1,"pregunta":"La ZOPA (Zona de Posible Acuerdo) es:","opciones":["El promedio entre las dos ofertas iniciales","El plazo dentro del cual debe cerrarse el trato","El conjunto de asuntos que se discutirán","El rango entre el punto de reserva de una parte y el de la otra, donde el acuerdo es viable"],"respuesta_correcta":3,"explicacion":"Si el máximo que el comprador pagaría supera el mínimo que el vendedor aceptaría, existe ZOPA y hay margen para acordar. Su amplitud determina cuánto valor está en disputa.","fuente":"Raiffa"},{"id":21,"categoria":"preparacion","dificultad":2,"pregunta":"El punto de reserva de un negociador se deriva directamente de:","opciones":["Su nivel de aspiración","El valor de su MAAN","El presupuesto aprobado por su jefatura","La oferta inicial de la contraparte"],"respuesta_correcta":1,"explicacion":"El punto de reserva es el peor acuerdo aceptable, y su referencia lógica es el valor de la mejor alternativa. Fijarlo sin analizar el MAAN lleva a aceptar acuerdos peores que retirarse.","fuente":"Fisher, Ury & Patton"},{"id":22,"categoria":"preparacion","dificultad":2,"pregunta":"Si no existe ZOPA en una negociación, la conducta más racional es:","opciones":["Buscar ampliar el conjunto de asuntos o retirarse","Presionar con un ultimátum","Ceder en el asunto principal para salvar la relación","Reducir el punto de reserva propio hasta que exista"],"respuesta_correcta":0,"explicacion":"Sin ZOPA no hay acuerdo posible en los términos planteados. La salida productiva es agregar asuntos que reconfiguren el valor; si eso falla, retirarse es preferible a un mal acuerdo.","fuente":"Raiffa"},{"id":23,"categoria":"preparacion","dificultad":2,"pregunta":"Estimar el MAAN de la contraparte sirve principalmente para:","opciones":["Definir el orden del día de la reunión","Escoger el canal de comunicación adecuado","Determinar hasta dónde puede presionarse antes de que le convenga retirarse","Calcular el punto medio del rango de acuerdo"],"respuesta_correcta":2,"explicacion":"Conocer las alternativas del otro permite calibrar la agresividad de las propias demandas. Presionar más allá de su MAAN empuja a la contraparte fuera de la mesa.","fuente":"Lewicki et al."},{"id":24,"categoria":"preparacion","dificultad":2,"pregunta":"La evidencia empírica sobre el nivel de aspiración indica que los negociadores que fijan metas altas y específicas:","opciones":["No muestran diferencias respecto de quienes no fijan metas","Obtienen mejores resultados, siempre que las metas sean justificables","Cierran acuerdos más rápido pero con menor valor","Obtienen sistemáticamente peores resultados por rigidez"],"respuesta_correcta":1,"explicacion":"Las metas ambiciosas elevan el resultado esperado, pero deben poder sustentarse con criterios objetivos. Una aspiración alta sin justificación se lee como falta de seriedad.","fuente":"Lewicki et al."},{"id":25,"categoria":"preparacion","dificultad":1,"pregunta":"En la preparación, priorizar los asuntos de la negociación significa:","opciones":["Determinar el valor relativo de cada asunto para identificar en cuáles se puede ceder","Descartar los asuntos secundarios","Ordenarlos alfabéticamente en la agenda","Asignar a cada asunto un negociador distinto"],"respuesta_correcta":0,"explicacion":"Sin una jerarquía clara de prioridades es imposible construir intercambios inteligentes. Ceder en lo que vale poco para uno y mucho para el otro es el mecanismo básico de creación de valor.","fuente":"Lewicki et al."},{"id":26,"categoria":"preparacion","dificultad":3,"pregunta":"Las MESO (Múltiples Ofertas Equivalentes Simultáneas) consisten en:","opciones":["Dividir la oferta en tramos de pago","Presentar varias propuestas de valor equivalente para uno mismo pero con composiciones distintas","Negociar simultáneamente con varios proveedores","Repetir la misma oferta en distintos momentos"],"respuesta_correcta":1,"explicacion":"Al ofrecer, por ejemplo, tres paquetes que valen lo mismo para uno, la elección de la contraparte revela sus prioridades sin necesidad de que las declare. Es una herramienta de diagnóstico y de anclaje a la vez.","fuente":"Bazerman & Malhotra, El negociador genial"},{"id":27,"categoria":"preparacion","dificultad":2,"pregunta":"La asimetría de información en una negociación se refiere a:","opciones":["Que una parte posee información relevante que la otra desconoce","La diferencia de tamaño entre las organizaciones","El uso de idiomas distintos entre las partes","El desfase horario entre las sedes"],"respuesta_correcta":0,"explicacion":"La asimetría genera ventaja para quien tiene más información, pero también riesgo de acuerdos ineficientes. Preguntar sistemáticamente es la forma más barata de reducirla.","fuente":"Raiffa"},{"id":28,"categoria":"preparacion","dificultad":2,"pregunta":"Los criterios objetivos en una negociación son útiles porque:","opciones":["Aceleran el cierre sin necesidad de discutir","Permiten justificar posiciones con referencias externas e independientes de la voluntad de las partes","Garantizan un reparto igualitario","Sustituyen la necesidad de tener un MAAN"],"respuesta_correcta":1,"explicacion":"Precios de mercado, tasas de referencia, normas técnicas o precedentes convierten la discusión de \"quién cede\" en \"qué es razonable\", lo que reduce el desgaste relacional.","fuente":"Fisher, Ury & Patton"},{"id":29,"categoria":"preparacion","dificultad":1,"pregunta":"El control de la agenda en una negociación es estratégico porque:","opciones":["Determina qué se discute, en qué orden y qué queda fuera","Impide el uso de tácticas de presión","Elimina la necesidad de actas","Obliga a la contraparte a aceptar los plazos propuestos"],"respuesta_correcta":0,"explicacion":"Quien define la agenda encuadra el problema. Colocar un asunto al inicio o excluirlo cambia el punto de referencia con el que se evalúan todas las propuestas posteriores.","fuente":"Lewicki et al."},{"id":30,"categoria":"preparacion","dificultad":3,"pregunta":"Un comprador industrial estima que su punto de reserva es Q120,000 y su aspiración Q95,000. Recibe una oferta de Q118,000. ¿Cuál es la lectura correcta?","opciones":["Debe rechazarla porque supera su aspiración","Debe aceptarla de inmediato sin contraofertar","No hay ZOPA y debe retirarse","Está dentro de la ZOPA y es aceptable, aunque queda margen para intentar acercarse a la aspiración"],"respuesta_correcta":3,"explicacion":"La oferta es mejor que el punto de reserva, por lo que un acuerdo es viable. Sin embargo, cerrar en el límite del rango deja casi todo el valor del lado del vendedor: hay espacio para contraofertar con criterios objetivos.","fuente":"Raiffa"},{"id":31,"categoria":"preparacion","dificultad":2,"pregunta":"Ensayar la negociación mediante un role-play interno antes de la reunión real sirve principalmente para:","opciones":["Memorizar el guion de lo que se dirá","Reducir la duración de la reunión","Anticipar objeciones y probar la solidez de los argumentos propios","Definir el precio final de forma definitiva"],"respuesta_correcta":2,"explicacion":"Someter los propios argumentos a un colega que asuma el papel del otro revela debilidades que en la mesa costarían caro. Es la práctica de preparación con mejor relación costo-beneficio.","fuente":"Sebenius"},{"id":32,"categoria":"preparacion","dificultad":2,"pregunta":"El costo de no llegar a un acuerdo debe calcularse incluyendo:","opciones":["Solo el tiempo del equipo negociador","Exclusivamente las penalizaciones contractuales","Costos directos, costo de oportunidad, tiempo invertido y efecto sobre la relación","Únicamente la pérdida económica directa"],"respuesta_correcta":2,"explicacion":"Subestimar el costo de no acordar lleva a rupturas innecesarias; sobrestimarlo lleva a aceptar malos acuerdos. Un cálculo completo mantiene el juicio calibrado bajo presión.","fuente":"Lewicki et al."},{"id":33,"categoria":"preparacion","dificultad":3,"pregunta":"En una negociación con un proveedor único (single source), la preparación debe enfocarse prioritariamente en:","opciones":["Ocultar la condición de proveedor único","Crear alternativas reales: rediseño, sustitución, integración vertical o desarrollo de un segundo proveedor","Reducir el volumen de compra","Aceptar las condiciones del proveedor y negociar solo el plazo de pago"],"respuesta_correcta":1,"explicacion":"La dependencia de un proveedor único es un problema de MAAN, no de habilidad negociadora. Ninguna táctica compensa la ausencia de alternativas; hay que construirlas, aunque tome trimestres.","fuente":"Monczka et al."},{"id":34,"categoria":"preparacion","dificultad":1,"pregunta":"¿Cuál de los siguientes elementos NO forma parte de una lista de preparación adecuada?","opciones":["Identificación de intereses propios y de la contraparte","Recopilación de criterios objetivos de referencia","Improvisación deliberada para mantener flexibilidad total","Definición del MAAN y del punto de reserva"],"respuesta_correcta":2,"explicacion":"La flexibilidad es valiosa, pero se ejerce sobre una estructura previa. Improvisar sin preparación no es adaptabilidad: es ceder el control del proceso a la contraparte.","fuente":"Lewicki et al."},{"id":35,"categoria":"tacticas","dificultad":1,"pregunta":"El efecto de anclaje en negociación consiste en que:","opciones":["El acuerdo se fija por el precio de mercado","La última oferta es la que determina el acuerdo","Las partes convergen siempre en el punto medio","La primera cifra mencionada condiciona desproporcionadamente todo el rango posterior de discusión"],"respuesta_correcta":3,"explicacion":"El ancla funciona incluso cuando quien la recibe sabe que es arbitraria. Por eso abrir con una cifra ambiciosa y justificada suele mejorar el resultado en negociaciones distributivas.","fuente":"Tversky & Kahneman; Bazerman & Malhotra"},{"id":36,"categoria":"tacticas","dificultad":2,"pregunta":"La contratáctica más eficaz frente a un anclaje extremo es:","opciones":["Responder con un anclaje igualmente extremo en dirección opuesta","Abandonar inmediatamente la negociación","Aceptar discutir sobre esa cifra para no romper el clima","Nombrar el ancla como irreal, no contraofertar sobre ella y reencuadrar con criterios objetivos"],"respuesta_correcta":3,"explicacion":"Contraofertar sobre un ancla extrema legitima su rango. Lo eficaz es negarse explícitamente a usarla como referencia y traer datos externos que reencuadren la discusión.","fuente":"Bazerman & Malhotra"},{"id":37,"categoria":"tacticas","dificultad":1,"pregunta":"La táctica del \"policía bueno y policía malo\" busca:","opciones":["Ganar tiempo mientras se consulta internamente","Reducir el número de asuntos en discusión","Generar alivio y disposición a ceder ante el negociador aparentemente razonable","Confundir sobre quién tiene autoridad para decidir"],"respuesta_correcta":2,"explicacion":"El contraste emocional hace que las condiciones del \"policía bueno\" parezcan concesiones generosas cuando en realidad son las buscadas desde el inicio. Nombrar la táctica en voz alta suele desactivarla.","fuente":"Lewicki et al."},{"id":38,"categoria":"tacticas","dificultad":2,"pregunta":"El \"mordisqueo\" (nibbling) consiste en:","opciones":["Reducir progresivamente el alcance del contrato","Negociar solo con parte del equipo contrario","Dividir el pago en cuotas menores","Solicitar concesiones pequeñas adicionales una vez que el acuerdo parece cerrado"],"respuesta_correcta":3,"explicacion":"Aprovecha el compromiso psicológico con el cierre: nadie quiere perder un acuerdo hecho por un detalle menor. La defensa es condicionar toda concesión tardía a una contraprestación equivalente.","fuente":"Cohen, You Can Negotiate Anything"},{"id":39,"categoria":"tacticas","dificultad":2,"pregunta":"La táctica de \"autoridad limitada\" se emplea para:","opciones":["Acelerar la firma del contrato","Delegar la negociación en un subordinado","Resistir concesiones alegando que se requiere aprobación de un tercero ausente","Reducir el número de participantes en la mesa"],"respuesta_correcta":2,"explicacion":"Es una forma legítima de ganar tiempo y protegerse, pero también puede ser un recurso dilatorio. Verificar el mandato real de la contraparte al inicio del proceso previene su abuso.","fuente":"Lewicki et al."},{"id":40,"categoria":"tacticas","dificultad":2,"pregunta":"El \"bogey\" o falso asunto consiste en:","opciones":["Prometer beneficios futuros no verificables","Exagerar la importancia de un asunto irrelevante para luego cederlo a cambio de algo valioso","Interrumpir la negociación sin aviso","Presentar información falsa sobre los costos"],"respuesta_correcta":1,"explicacion":"Crea una moneda de cambio artificial. Su detección requiere verificar la consistencia entre lo que la contraparte declara importante y su comportamiento a lo largo del proceso.","fuente":"Lewicki et al."},{"id":41,"categoria":"tacticas","dificultad":2,"pregunta":"Ante un ultimátum del tipo \"esta es mi última oferta, tómela o déjela\", la respuesta más productiva es:","opciones":["Ignorar el ultimátum sin confrontarlo y continuar explorando intereses, dando salida airosa a la contraparte","Responder con un ultimátum propio","Aceptar de inmediato para no perder el acuerdo","Denunciar públicamente la conducta"],"respuesta_correcta":0,"explicacion":"Confrontar el ultimátum obliga al otro a sostenerlo para no perder cara. Continuar la conversación como si no se hubiera dicho le permite retroceder sin humillación.","fuente":"Ury, Supere el no"},{"id":42,"categoria":"tacticas","dificultad":2,"pregunta":"La presión de tiempo o fecha límite artificial funciona porque:","opciones":["Obliga a documentar mejor el acuerdo","Elimina los sesgos cognitivos","Mejora la calidad del análisis","Reduce la capacidad de evaluar alternativas y aumenta la disposición a conceder"],"respuesta_correcta":3,"explicacion":"La escasez percibida activa decisiones apresuradas. La contramedida es verificar la fecha límite: preguntar qué ocurre exactamente si se incumple suele revelar su carácter artificial.","fuente":"Cialdini, Influencia"},{"id":43,"categoria":"tacticas","dificultad":3,"pregunta":"La táctica del \"salami\" consiste en:","opciones":["Ofrecer descuentos escalonados por volumen","Obtener el objetivo en rebanadas sucesivas, cada una demasiado pequeña para justificar una ruptura","Dividir el equipo negociador en subgrupos","Repartir el contrato entre varios proveedores"],"respuesta_correcta":1,"explicacion":"Ninguna rebanada individual justifica romper, pero el acumulado sí es significativo. La defensa consiste en evaluar el conjunto de concesiones y no cada petición de forma aislada.","fuente":"Lewicki et al."},{"id":44,"categoria":"tacticas","dificultad":2,"pregunta":"La técnica de \"la puerta en la cara\" se basa en:","opciones":["Negarse a recibir a la contraparte","Retirarse de la reunión abruptamente","Hacer una petición grande que se espera sea rechazada, para luego lograr aceptación de una menor","Ofrecer primero algo pequeño para escalar después"],"respuesta_correcta":2,"explicacion":"Explota la norma de reciprocidad: la reducción de la petición se percibe como una concesión que obliga a corresponder. Es la lógica inversa de la técnica del pie en la puerta.","fuente":"Cialdini"},{"id":45,"categoria":"tacticas","dificultad":2,"pregunta":"El uso deliberado del silencio tras recibir una oferta es eficaz porque:","opciones":["Reduce el tiempo total de la negociación","Genera incomodidad que a menudo lleva a la contraparte a mejorar su propia oferta sin que se le pida","Comunica desinterés absoluto","Obliga legalmente a retirar la oferta"],"respuesta_correcta":1,"explicacion":"La tendencia natural a llenar el vacío conversacional hace que muchos negociadores negocien contra sí mismos. Tolerar la pausa es una habilidad entrenable de alto rendimiento.","fuente":"Voss, Rompe la barrera del no"},{"id":46,"categoria":"tacticas","dificultad":3,"pregunta":"La escalada irracional del compromiso en una negociación se manifiesta cuando:","opciones":["Se persiste en un curso de acción por lo ya invertido, más allá de lo que justifica el valor esperado","Se cede rápidamente para cerrar","Se cambia de negociador a mitad del proceso","Se aumenta la oferta inicial por error de cálculo"],"respuesta_correcta":0,"explicacion":"Es el efecto del costo hundido aplicado a la mesa: se sigue subiendo la oferta \"porque ya se invirtió mucho\". Definir el punto de reserva por escrito antes de negociar es la mejor defensa.","fuente":"Bazerman & Neale"},{"id":47,"categoria":"tacticas","dificultad":2,"pregunta":"La estrategia general recomendada para neutralizar tácticas de presión sin dañar la relación es:","opciones":["Responder con la misma táctica","Aceptarla en silencio para preservar el clima","Reconocerla explícitamente, describir su efecto y proponer volver a los criterios objetivos","Suspender la negociación de forma indefinida"],"respuesta_correcta":2,"explicacion":"Nombrar la táctica le quita eficacia porque depende de no ser detectada. Hacerlo sin acusación personal permite reencuadrar el proceso sin convertirlo en un conflicto de egos.","fuente":"Ury, Supere el no"},{"id":48,"categoria":"tacticas","dificultad":2,"pregunta":"El patrón de concesiones decrecientes (cada concesión menor que la anterior) transmite el mensaje de que:","opciones":["Se está llegando al límite del rango disponible","Se está actuando de mala fe","La negociación debe reiniciarse","Se dispone de amplio margen adicional"],"respuesta_correcta":0,"explicacion":"El tamaño y el ritmo de las concesiones comunican información sobre el punto de reserva. Concesiones constantes o crecientes invitan a seguir presionando.","fuente":"Lewicki et al."},{"id":49,"categoria":"tacticas","dificultad":1,"pregunta":"Realizar una concesión sin pedir nada a cambio suele ser contraproducente porque:","opciones":["Viola las normas legales de contratación","Impide documentar el acuerdo","Establece la expectativa de concesiones unilaterales futuras y devalúa lo cedido","Acelera excesivamente el cierre"],"respuesta_correcta":2,"explicacion":"Toda concesión debe ser condicional: \"si usted acepta X, yo puedo considerar Y\". Lo cedido gratis pierde valor percibido y entrena a la contraparte a esperar más.","fuente":"Lewicki et al."},{"id":50,"categoria":"tacticas","dificultad":3,"pregunta":"Un proveedor anuncia un alza de precios del 18 % citando \"condiciones del mercado\". La respuesta táctica más sólida del comprador es:","opciones":["Proponer dividir el alza a la mitad","Aceptar el alza para asegurar el suministro","Amenazar con cambiar de proveedor inmediatamente","Exigir el desglose de la estructura de costos y comparar contra índices públicos de los insumos relevantes"],"respuesta_correcta":3,"explicacion":"Dividir por la mitad legitima el ancla inicial. Exigir transparencia de costos y contrastarla con criterios objetivos traslada la discusión del poder a la evidencia.","fuente":"Monczka et al."},{"id":51,"categoria":"tacticas","dificultad":2,"pregunta":"Cuando la contraparte cambia de negociador a mitad del proceso, el riesgo principal es que:","opciones":["Se anulen los criterios objetivos previamente aceptados","El nuevo negociador desconozca las concesiones ya acordadas y se reinicie la negociación desde cero","Se reduzca el tiempo disponible","El acuerdo pierda validez legal"],"respuesta_correcta":1,"explicacion":"Sea deliberado o no, el efecto es el mismo: se pierden los avances. Documentar por escrito los acuerdos parciales tras cada sesión protege contra este riesgo.","fuente":"Lewicki et al."},{"id":52,"categoria":"comunicacion","dificultad":1,"pregunta":"La escucha activa en negociación implica:","opciones":["Permanecer callado mientras el otro habla","Anticipar la respuesta propia mientras el otro habla","Prestar atención plena, verificar comprensión y demostrar al otro que fue entendido","Tomar notas literales de todo lo dicho"],"respuesta_correcta":2,"explicacion":"Escuchar activamente no es solo recibir información: es hacer visible la comprensión. Sentirse entendido reduce la resistencia de la contraparte aunque no se esté de acuerdo con ella.","fuente":"Fisher, Ury & Patton"},{"id":53,"categoria":"comunicacion","dificultad":1,"pregunta":"El parafraseo consiste en:","opciones":["Repetir textualmente las últimas palabras del interlocutor","Traducir tecnicismos a lenguaje sencillo","Reformular con palabras propias lo dicho por el otro para verificar la comprensión","Resumir el acuerdo al final de la sesión"],"respuesta_correcta":2,"explicacion":"El parafraseo cumple dos funciones: confirma que se entendió bien y comunica respeto. Además ralentiza el intercambio, lo cual es útil en momentos de tensión.","fuente":"Fisher, Ury & Patton"},{"id":54,"categoria":"comunicacion","dificultad":2,"pregunta":"Las preguntas abiertas son preferibles a las cerradas durante la fase exploratoria porque:","opciones":["Generan información amplia sobre intereses, prioridades y restricciones","Permiten confirmar datos específicos","Reducen el riesgo de conflicto","Obtienen respuestas más rápidas"],"respuesta_correcta":0,"explicacion":"Las preguntas cerradas verifican; las abiertas descubren. En la exploración interesa ampliar el mapa de intereses antes de acotar la discusión a cifras.","fuente":"Lewicki et al."},{"id":55,"categoria":"comunicacion","dificultad":2,"pregunta":"Las preguntas calibradas propuestas por Chris Voss típicamente comienzan con:","opciones":["\"¿No cree usted que...?\"","\"¿Verdad que...?\"","\"¿Por qué...?\"","\"¿Cómo...?\" o \"¿Qué...?\""],"respuesta_correcta":3,"explicacion":"\"¿Cómo puedo hacer eso?\" traslada el problema a la contraparte sin confrontarla. \"¿Por qué?\" suele percibirse como acusatorio y activa defensas.","fuente":"Voss, Rompe la barrera del no"},{"id":56,"categoria":"comunicacion","dificultad":2,"pregunta":"El \"etiquetado\" (labeling) como técnica de comunicación consiste en:","opciones":["Clasificar a la contraparte según su estilo de negociación","Nombrar en voz alta la emoción o preocupación que se percibe en el otro","Asignar nombres a las distintas propuestas","Rotular los documentos del expediente"],"respuesta_correcta":1,"explicacion":"Frases como \"parece que este plazo le genera preocupación\" validan la emoción sin darle la razón al argumento. Nombrar una emoción negativa tiende a reducir su intensidad.","fuente":"Voss"},{"id":57,"categoria":"comunicacion","dificultad":2,"pregunta":"Los \"mensajes yo\" son recomendables en situaciones tensas porque:","opciones":["Sustituyen la necesidad de datos objetivos","Describen el efecto de la conducta sobre uno mismo sin acusar a la otra parte","Refuerzan la autoridad del emisor","Evitan hablar de emociones"],"respuesta_correcta":1,"explicacion":"\"Cuando el pedido llega tarde, tengo que detener la línea\" describe un hecho y su consecuencia. \"Usted siempre entrega tarde\" ataca a la persona y provoca defensa en lugar de solución.","fuente":"Fisher, Ury & Patton"},{"id":58,"categoria":"comunicacion","dificultad":1,"pregunta":"En comunicación no verbal, la incongruencia entre el mensaje verbal y el corporal generalmente provoca que el receptor:","opciones":["Otorgue mayor credibilidad al mensaje verbal","Ignore ambos mensajes","Otorgue mayor credibilidad al mensaje no verbal","Solicite el mensaje por escrito"],"respuesta_correcta":2,"explicacion":"El canal no verbal se percibe como menos controlable y por tanto más auténtico. Detectar incongruencias en la contraparte es una señal para indagar con preguntas, no para acusar.","fuente":"Mehrabian; Lewicki et al."},{"id":59,"categoria":"comunicacion","dificultad":2,"pregunta":"Negociar por correo electrónico en lugar de presencialmente tiende a:","opciones":["Facilitar la creación de valor integrativo","Acelerar siempre el cierre del acuerdo","Reducir la riqueza del canal y aumentar el riesgo de malentendidos y posturas rígidas","Aumentar la confianza interpersonal"],"respuesta_correcta":2,"explicacion":"El correo elimina el tono, el gesto y la posibilidad de aclarar en tiempo real. Es útil para documentar acuerdos, pero riesgoso para explorar intereses o manejar tensiones.","fuente":"Thompson, The Mind and Heart of the Negotiator"},{"id":60,"categoria":"comunicacion","dificultad":3,"pregunta":"La \"empatía táctica\" se diferencia de la simpatía en que:","opciones":["Requiere ceder en los asuntos sensibles","Se aplica únicamente en negociaciones de crisis","Implica compartir los sentimientos del otro","Consiste en comprender y demostrar comprensión de la perspectiva ajena sin necesariamente coincidir con ella"],"respuesta_correcta":3,"explicacion":"Comprender no es aceptar. La empatía táctica busca desarmar la resistencia demostrando que el punto de vista del otro fue captado con precisión, lo cual abre espacio para influir.","fuente":"Voss"},{"id":61,"categoria":"comunicacion","dificultad":2,"pregunta":"En negociaciones interculturales, el principal error es:","opciones":["Contratar un intérprete profesional","Asumir que las normas propias sobre tiempo, jerarquía y franqueza son universales","Preparar la reunión con anticipación","Documentar los acuerdos por escrito"],"respuesta_correcta":1,"explicacion":"Las diferencias en contexto comunicativo, distancia al poder y orientación temporal afectan la interpretación de cada gesto. Investigar el marco cultural es parte de la preparación.","fuente":"Hofstede; Salacuse, The Global Negotiator"},{"id":62,"categoria":"comunicacion","dificultad":1,"pregunta":"El \"ruido\" en el modelo de comunicación aplicado a la negociación se refiere a:","opciones":["Las interrupciones de terceros en la sala","El volumen de voz de los participantes","Cualquier interferencia que distorsione el mensaje entre emisor y receptor","El desacuerdo sobre los términos del contrato"],"respuesta_correcta":2,"explicacion":"El ruido puede ser físico, semántico o psicológico. Las prevenciones, la fatiga o la desconfianza distorsionan tanto o más que una mala línea telefónica.","fuente":"Shannon & Weaver; Lewicki et al."},{"id":63,"categoria":"comunicacion","dificultad":2,"pregunta":"Obtener un \"no\" temprano de la contraparte puede ser útil porque:","opciones":["Termina rápidamente negociaciones inviables","Le da sensación de control y protección, lo que la vuelve más dispuesta a seguir conversando","Obliga legalmente a presentar una contraoferta","Reduce el número de asuntos en la agenda"],"respuesta_correcta":1,"explicacion":"Preguntar \"¿sería descabellado que...?\" permite al otro decir no sin cerrar la puerta. La sensación de autonomía disminuye la resistencia defensiva.","fuente":"Voss"},{"id":64,"categoria":"comunicacion","dificultad":2,"pregunta":"El resumen periódico durante la negociación cumple la función de:","opciones":["Consumir tiempo estratégicamente","Consolidar lo acordado, evitar retrocesos y verificar entendimiento compartido","Sustituir el acta formal","Demostrar dominio técnico del tema"],"respuesta_correcta":1,"explicacion":"Un resumen bien hecho al cierre de cada bloque fija los avances y detecta desacuerdos latentes antes de que se conviertan en rupturas en la fase final.","fuente":"Lewicki et al."},{"id":65,"categoria":"comunicacion","dificultad":3,"pregunta":"Revelar información sobre las propias prioridades relativas entre asuntos (sin revelar el punto de reserva) generalmente:","opciones":["Obliga a la contraparte a revelar su punto de reserva","Es irrelevante para el resultado","Debilita irremediablemente la posición propia","Facilita el descubrimiento de intercambios eficientes con riesgo controlado"],"respuesta_correcta":3,"explicacion":"Compartir prioridades relativas es la información que más valor crea con menor exposición. El punto de reserva, en cambio, es la información que conviene proteger.","fuente":"Thompson"},{"id":66,"categoria":"comunicacion","dificultad":1,"pregunta":"La escucha selectiva se produce cuando el negociador:","opciones":["Filtra el mensaje reteniendo únicamente lo que confirma sus creencias previas","Solicita repetir la información técnica","Escucha solo al negociador principal del otro equipo","Toma notas solo de los puntos relevantes"],"respuesta_correcta":0,"explicacion":"Es la manifestación auditiva del sesgo de confirmación. La forma práctica de contrarrestarla es obligarse a resumir la posición del otro antes de responder.","fuente":"Lewicki et al."},{"id":67,"categoria":"comunicacion","dificultad":2,"pregunta":"El \"espejeo\" (mirroring) verbal consiste en:","opciones":["Adoptar el mismo tono de voz","Imitar la postura corporal del interlocutor","Reformular el mensaje en términos técnicos","Repetir las últimas palabras clave del interlocutor para invitarlo a ampliar"],"respuesta_correcta":3,"explicacion":"Repetir las últimas tres o cuatro palabras en tono interrogativo suele hacer que la persona elabore más. Es una de las formas más económicas de obtener información adicional.","fuente":"Voss"},{"id":68,"categoria":"comunicacion","dificultad":2,"pregunta":"En una negociación laboral con un comité sindical, el negociador de la empresa debe considerar que:","opciones":["Los aspectos emocionales son irrelevantes","El mensaje se dirige simultáneamente a la mesa y a las bases representadas","Solo importa convencer al líder del comité","La comunicación escrita es innecesaria"],"respuesta_correcta":1,"explicacion":"Los representantes deben poder explicar el acuerdo a sus representados. Un acuerdo que el líder no puede defender ante su asamblea no se sostiene, por razonable que sea técnicamente.","fuente":"Walton & McKersie, A Behavioral Theory of Labor Negotiations"},{"id":69,"categoria":"conflicto","dificultad":1,"pregunta":"El modelo de Thomas-Kilmann clasifica los estilos de manejo de conflicto según dos dimensiones:","opciones":["Asertividad y cooperación","Formalidad e informalidad","Tiempo y costo","Poder y jerarquía"],"respuesta_correcta":0,"explicacion":"El cruce de ambas dimensiones genera cinco estilos: competir, colaborar, comprometer, evitar y ceder. Ninguno es superior en abstracto; su idoneidad depende del contexto.","fuente":"Thomas & Kilmann"},{"id":70,"categoria":"conflicto","dificultad":2,"pregunta":"El estilo colaborativo (alta asertividad y alta cooperación) es más apropiado cuando:","opciones":["Los asuntos son complejos, importantes para ambas partes y la relación es de largo plazo","Se requiere una decisión inmediata en una emergencia","La decisión es trivial y urge resolverla","La contraparte actúa de forma abiertamente destructiva"],"respuesta_correcta":0,"explicacion":"Colaborar exige tiempo, confianza y disposición a compartir información. Aplicarlo a decisiones triviales desperdicia recursos; omitirlo en decisiones críticas deja valor sin capturar.","fuente":"Thomas & Kilmann"},{"id":71,"categoria":"conflicto","dificultad":2,"pregunta":"El estilo de evitación puede ser la opción correcta cuando:","opciones":["Existe información completa sobre el problema","La relación debe fortalecerse rápidamente","El asunto es de alta importancia estratégica","El costo de abordar el conflicto supera el beneficio esperado o se requiere enfriar la situación"],"respuesta_correcta":3,"explicacion":"Evitar no es siempre cobardía: postergar un asunto menor o dar tiempo a que bajen las emociones puede ser una decisión táctica deliberada. El error es convertirla en hábito.","fuente":"Thomas & Kilmann"},{"id":72,"categoria":"conflicto","dificultad":2,"pregunta":"El estilo de compromiso o transigencia (\"partir la diferencia\") tiene como principal limitación que:","opciones":["Es incompatible con criterios objetivos","Siempre daña la relación","Requiere demasiado tiempo","Puede producir acuerdos rápidos pero subóptimos, dejando valor sin explorar"],"respuesta_correcta":3,"explicacion":"Partir la diferencia es eficiente en tiempo pero renuncia a buscar intercambios integrativos. Es una buena salida cuando el asunto es único y la exploración ya se agotó.","fuente":"Thomas & Kilmann"},{"id":73,"categoria":"conflicto","dificultad":1,"pregunta":"El principio de \"separar a las personas del problema\" implica:","opciones":["Ignorar las emociones de los participantes","Delegar la negociación en abogados","Evitar todo contacto personal con la contraparte","Ser duro con el problema y respetuoso con las personas"],"respuesta_correcta":3,"explicacion":"Tratar el problema con firmeza no requiere atacar a la persona. Cuando se confunden ambos planos, cada crítica técnica se recibe como agresión y la negociación se estanca.","fuente":"Fisher, Ury & Patton"},{"id":74,"categoria":"conflicto","dificultad":2,"pregunta":"El conflicto funcional se distingue del disfuncional porque:","opciones":["No genera tensión emocional","Se resuelve sin intervención de terceros","Solo ocurre entre pares jerárquicos","Se centra en tareas e ideas y mejora la calidad de las decisiones"],"respuesta_correcta":3,"explicacion":"El desacuerdo sobre el contenido eleva la calidad del análisis; el desacuerdo personalizado la destruye. La habilidad directiva consiste en promover el primero y contener el segundo.","fuente":"Jehn; Robbins"},{"id":75,"categoria":"conflicto","dificultad":2,"pregunta":"La investigación sobre emociones indica que expresar ira en la mesa:","opciones":["Solo afecta a negociadores inexpertos","Puede generar concesiones a corto plazo pero deteriora la relación y las negociaciones futuras","No tiene efecto medible","Siempre mejora los resultados propios"],"respuesta_correcta":1,"explicacion":"La ira puede extraer concesiones puntuales, a costa de menor disposición futura a cooperar y mayor probabilidad de represalia. En relaciones repetidas el saldo suele ser negativo.","fuente":"Van Kleef; Thompson"},{"id":76,"categoria":"conflicto","dificultad":2,"pregunta":"El sesgo de confirmación afecta la negociación al hacer que el negociador:","opciones":["Busque y valore únicamente la información que respalda sus creencias previas","Sobreestime el valor de su oferta inicial","Confunda posiciones con intereses","Ceda con excesiva rapidez"],"respuesta_correcta":0,"explicacion":"Lleva a descartar señales que contradicen el diagnóstico propio. Designar a un miembro del equipo como \"abogado del diablo\" es una contramedida sencilla y eficaz.","fuente":"Bazerman & Neale"},{"id":77,"categoria":"conflicto","dificultad":3,"pregunta":"El efecto de encuadre (framing) demuestra que:","opciones":["El encuadre solo afecta decisiones financieras","El resultado depende únicamente de los datos objetivos","Presentar la misma propuesta como ganancia o como pérdida altera significativamente la disposición a aceptarla","Los negociadores expertos son inmunes a la forma de presentación"],"respuesta_correcta":2,"explicacion":"Un descuento del 3 % y un recargo evitado del 3 % son idénticos en aritmética y distintos en percepción. Encuadrar la propuesta en términos de lo que el otro conserva suele facilitar la aceptación.","fuente":"Kahneman & Tversky, Teoría prospectiva"},{"id":78,"categoria":"conflicto","dificultad":2,"pregunta":"La aversión a la pérdida explica que las personas:","opciones":["Sobrevaloren las alternativas ajenas","Rechacen los acuerdos por escrito","Prefieran siempre el riesgo a la certeza","Valoren más evitar una pérdida que obtener una ganancia de igual magnitud"],"respuesta_correcta":3,"explicacion":"La proporción estimada ronda el doble. Por eso resulta más persuasivo señalar lo que la contraparte perdería al no acordar que lo que ganaría al aceptar.","fuente":"Kahneman & Tversky"},{"id":79,"categoria":"conflicto","dificultad":3,"pregunta":"La \"devaluación reactiva\" consiste en:","opciones":["Rebajar las expectativas iniciales tras la primera ronda","Disminuir el valor de la moneda del contrato","Desestimar una propuesta simplemente por provenir de la contraparte","Reducir el precio ofertado ante la presión del tiempo"],"respuesta_correcta":2,"explicacion":"La misma propuesta se valora distinto según quién la formule. Una contramedida útil es hacer que la idea surja de la otra parte mediante preguntas, en lugar de presentarla como propia.","fuente":"Ross & Stillinger"},{"id":80,"categoria":"conflicto","dificultad":2,"pregunta":"El exceso de confianza en negociación se manifiesta típicamente cuando el negociador:","opciones":["Documenta cada sesión por escrito","Consulta a expertos externos","Sobreestima la probabilidad de que la contraparte acepte su posición","Prepara demasiados escenarios alternativos"],"respuesta_correcta":2,"explicacion":"Conduce a rechazar acuerdos razonables esperando algo mejor que nunca llega. Estimar probabilidades por escrito antes de la reunión ayuda a calibrar el juicio.","fuente":"Bazerman & Neale"},{"id":81,"categoria":"conflicto","dificultad":2,"pregunta":"La técnica de \"ir al balcón\" propuesta por Ury consiste en:","opciones":["Suspender la negociación por 24 horas","Consultar con el superior jerárquico","Cambiar físicamente de sala de reuniones","Tomar distancia mental para no reaccionar impulsivamente ante una provocación"],"respuesta_correcta":3,"explicacion":"El primer obstáculo del negociador es su propia reacción. Detenerse antes de responder permite elegir la conducta en lugar de ejecutarla en automático.","fuente":"Ury, Supere el no"},{"id":82,"categoria":"conflicto","dificultad":3,"pregunta":"En un conflicto escalado entre dos áreas de operaciones, la intervención directiva más adecuada como primer paso es:","opciones":["Separar permanentemente a los equipos","Reformular el conflicto en términos de intereses y objetivos compartidos de la organización","Imponer una solución para cerrar el asunto rápidamente","Trasladar el asunto a recursos humanos"],"respuesta_correcta":1,"explicacion":"Imponer resuelve el síntoma y deja intacta la causa. Reencuadrar hacia el objetivo común convierte una disputa de territorios en un problema técnico compartido.","fuente":"Robbins & Judge, Comportamiento organizacional"},{"id":83,"categoria":"conflicto","dificultad":1,"pregunta":"El estilo de ceder o acomodar resulta apropiado principalmente cuando:","opciones":["El asunto importa poco a uno y mucho al otro, y se busca preservar la relación","El asunto es crítico para los resultados propios","La contraparte utiliza tácticas de presión","No existe presión de tiempo"],"respuesta_correcta":0,"explicacion":"Ceder en lo secundario acumula capital relacional para los asuntos que sí importan. El riesgo es hacerlo de forma indiscriminada y generar expectativas permanentes.","fuente":"Thomas & Kilmann"},{"id":84,"categoria":"conflicto","dificultad":2,"pregunta":"El \"anclaje del yo\" o egocentric bias en la percepción de justicia consiste en:","opciones":["Renunciar a defender los intereses propios","Considerar injusta cualquier propuesta externa","Interpretar como justo aquello que favorece los propios intereses","Aplicar criterios objetivos de forma estricta"],"respuesta_correcta":2,"explicacion":"Ambas partes pueden creer sinceramente que su posición es la justa. Acordar los criterios de justicia antes de discutir las cifras reduce este choque de percepciones.","fuente":"Babcock & Loewenstein"},{"id":85,"categoria":"cierre","dificultad":1,"pregunta":"El criterio de legitimidad en un acuerdo se refiere a:","opciones":["Que ambas partes obtengan exactamente lo mismo","Que el acuerdo esté firmado ante notario","Que las condiciones puedan justificarse mediante estándares externos e independientes","Que el acuerdo tenga vigencia indefinida"],"respuesta_correcta":2,"explicacion":"Un acuerdo legítimo es defendible ante terceros: superiores, socios, asambleas. Sin legitimidad, el acuerdo puede ser técnicamente bueno y aun así no sobrevivir a la revisión interna.","fuente":"Fisher, Ury & Patton"},{"id":86,"categoria":"cierre","dificultad":2,"pregunta":"Un acuerdo contingente es aquel que:","opciones":["Establece términos distintos según ocurra o no un evento futuro verificable","Se ejecuta únicamente en caso de incumplimiento","Se firma sin fecha de vencimiento","Depende de la aprobación de un tercero"],"respuesta_correcta":0,"explicacion":"Cuando las partes discrepan sobre pronósticos —de demanda, tipo de cambio o desempeño— el acuerdo contingente permite cerrar sin resolver la discrepancia: cada quien apuesta a su propio escenario.","fuente":"Bazerman & Malhotra"},{"id":87,"categoria":"cierre","dificultad":2,"pregunta":"La técnica de cierre por resumen consiste en:","opciones":["Repasar los puntos acordados y las concesiones mutuas antes de solicitar la conformidad final","Reducir el acuerdo a una sola cláusula","Ofrecer una concesión adicional al final","Fijar un plazo perentorio para firmar"],"respuesta_correcta":0,"explicacion":"Al recapitular todo lo construido, se hace visible el costo de no cerrar. Es una técnica poco agresiva y especialmente adecuada para relaciones de largo plazo.","fuente":"Lewicki et al."},{"id":88,"categoria":"cierre","dificultad":2,"pregunta":"Documentar el acuerdo inmediatamente después de la sesión es importante porque:","opciones":["Es un requisito legal en todos los casos","Las partes suelen recordar de forma distinta y sesgada lo pactado verbalmente","Sustituye la necesidad de firma","Permite renegociar los términos"],"respuesta_correcta":1,"explicacion":"La memoria reconstruye a favor propio sin mala intención. Un acta enviada el mismo día, con lo acordado y lo pendiente, previene disputas de implementación.","fuente":"Lewicki et al."},{"id":89,"categoria":"cierre","dificultad":3,"pregunta":"El elemento \"compromiso\" en el método de Harvard implica verificar que:","opciones":["Se establezcan penalizaciones severas","Se firme en presencia de testigos","Los compromisos sean realistas, suficientes, operativos y asumidos por quien tiene autoridad para hacerlo","Las partes se comprometan emocionalmente con la relación"],"respuesta_correcta":2,"explicacion":"Un compromiso que quien lo firma no puede cumplir, o que no especifica quién hace qué y cuándo, produce un acuerdo aparente. La calidad del compromiso determina la calidad de la implementación.","fuente":"Fisher, Ury & Patton"},{"id":90,"categoria":"cierre","dificultad":2,"pregunta":"Desde la perspectiva ética, la diferencia entre exagerar el propio entusiasmo y falsear datos de costos es que:","opciones":["La primera se considera parte tolerada del juego negociador, mientras la segunda constituye engaño material","Ambas conductas son equivalentes","Ninguna de las dos afecta la validez del acuerdo","La segunda es aceptable si no está prohibida por contrato"],"respuesta_correcta":0,"explicacion":"La distinción práctica está en si la afirmación versa sobre hechos verificables y relevantes para la decisión del otro. Falsear esos hechos vicia el consentimiento y expone a responsabilidad.","fuente":"Lewicki et al.; Shell, Bargaining for Advantage"},{"id":91,"categoria":"cierre","dificultad":2,"pregunta":"La reputación del negociador es un activo estratégico porque:","opciones":["Elimina la necesidad de contratos escritos","Permite fijar precios más altos automáticamente","Determina la disposición de futuras contrapartes a compartir información y cooperar","Sustituye el análisis del MAAN"],"respuesta_correcta":2,"explicacion":"En mercados donde los actores se repiten —y el sector de operaciones lo es— la reputación viaja más rápido que cualquier ventaja obtenida por una jugada oportunista.","fuente":"Shell, Bargaining for Advantage"},{"id":92,"categoria":"cierre","dificultad":2,"pregunta":"Incluir una cláusula de revisión periódica en un contrato de suministro de largo plazo sirve para:","opciones":["Evitar la aplicación de penalizaciones","Ajustar condiciones ante cambios previsibles del entorno sin renegociar todo el contrato","Permitir la terminación unilateral en cualquier momento","Transferir todo el riesgo al proveedor"],"respuesta_correcta":1,"explicacion":"Los contratos rígidos en entornos volátiles terminan incumpliéndose o renegociándose bajo presión. Una cláusula de revisión con criterios objetivos preestablecidos ordena ese ajuste.","fuente":"Monczka et al."},{"id":93,"categoria":"cierre","dificultad":3,"pregunta":"La \"maldición del ganador\" en una negociación de adquisición se refiere a que:","opciones":["El comprador que gana la puja suele haber sobrestimado el valor del activo","El acuerdo se anula por vicio del consentimiento","La parte más débil obtiene mejores términos","El vendedor pierde reputación al aceptar la primera oferta"],"respuesta_correcta":0,"explicacion":"Quien ofrece más es, con frecuencia, quien más se equivocó al alza en su valuación. Descontar sistemáticamente la estimación propia en subastas con información incompleta mitiga el efecto.","fuente":"Bazerman & Neale"},{"id":94,"categoria":"cierre","dificultad":2,"pregunta":"La evaluación posterior a la negociación (post mortem) debe incluir:","opciones":["La identificación del responsable de los errores","El cálculo de la comisión del equipo negociador","Resultado frente a objetivos, calidad del proceso, lecciones aprendidas y estado de la relación","Únicamente el resultado económico obtenido"],"respuesta_correcta":2,"explicacion":"Sin revisión sistemática, la experiencia no se convierte en competencia. Comparar el resultado contra el MAAN y la aspiración previos es más informativo que celebrar el cierre.","fuente":"Thompson"},{"id":95,"categoria":"cierre","dificultad":2,"pregunta":"Un acuerdo firmado que resulta imposible de implementar operativamente indica una falla principalmente en:","opciones":["La verificación de viabilidad y la participación de quienes ejecutarán lo pactado","La redacción jurídica del documento","El nivel de aspiración fijado","La elección del canal de comunicación"],"respuesta_correcta":0,"explicacion":"Los negociadores comprometen recursos que otros deben entregar. Involucrar a operaciones antes de firmar plazos y volúmenes evita acuerdos técnicamente correctos e inejecutables.","fuente":"Ertel & Gordon, The Point of the Deal"},{"id":96,"categoria":"cierre","dificultad":1,"pregunta":"En el contexto guatemalteco, el pacto colectivo de condiciones de trabajo se encuentra regulado principalmente por:","opciones":["El Código de Trabajo (Decreto 1441) y la Constitución Política de la República","El Código de Comercio","La Ley de Contrataciones del Estado","La Ley del Organismo Ejecutivo"],"respuesta_correcta":0,"explicacion":"La Constitución reconoce la libertad sindical y la negociación colectiva como derechos, y el Código de Trabajo desarrolla el procedimiento del pacto colectivo. Guatemala también ratificó los Convenios 98 y 154 de la OIT.","fuente":"Código de Trabajo de Guatemala, Decreto 1441"},{"id":97,"categoria":"cierre","dificultad":3,"pregunta":"En una negociación colectiva, la teoría de Walton y McKersie identifica la \"negociación intraorganizacional\" como:","opciones":["La negociación entre empresas del mismo grupo corporativo","La discusión sobre la estructura organizativa de la empresa","El acuerdo entre distintos sindicatos","El proceso por el cual cada negociador debe alinear las expectativas dentro de su propia representación"],"respuesta_correcta":3,"explicacion":"Un dirigente sindical negocia simultáneamente con la empresa y con sus propias bases. Ignorar esa segunda mesa es una causa frecuente de rechazo de acuerdos ya cerrados.","fuente":"Walton & McKersie"},{"id":98,"categoria":"cierre","dificultad":2,"pregunta":"Frente a un acuerdo en el que la contraparte cometió un error evidente a su favor propio, la conducta ética recomendada es:","opciones":["Firmar de inmediato aprovechando la ventaja","Guardar silencio y documentarlo por escrito","Señalar el error, dado que un acuerdo basado en una equivocación material es frágil y compromete la relación","Solicitar una concesión adicional antes de mencionarlo"],"respuesta_correcta":2,"explicacion":"Los acuerdos construidos sobre errores tienden a renegociarse, incumplirse o litigarse. Señalar el error protege la ejecución del contrato y refuerza la reputación propia.","fuente":"Shell, Bargaining for Advantage"},{"id":99,"categoria":"cierre","dificultad":2,"pregunta":"El concepto de negociación de \"buena fe\" implica, como mínimo:","opciones":["Participar con intención real de alcanzar un acuerdo y sin conductas dilatorias deliberadas","Revelar el propio punto de reserva","Renunciar al uso de tácticas de presión","Aceptar todas las propuestas razonables de la contraparte"],"respuesta_correcta":0,"explicacion":"La buena fe no obliga a ceder ni a revelar información estratégica, pero sí excluye simular una negociación sin voluntad de acordar. En materia laboral, su ausencia puede tener consecuencias jurídicas.","fuente":"Código de Trabajo de Guatemala; OIT, Convenio 98"},{"id":100,"categoria":"cierre","dificultad":3,"pregunta":"En dirección de operaciones, la práctica de \"negociar el contrato pensando en la implementación\" significa:","opciones":["Postergar la firma hasta tener el plan operativo completo","Diseñar el acuerdo junto con los indicadores, responsables y mecanismos de gobernanza que permitirán ejecutarlo","Delegar la negociación en el área de operaciones","Redactar cláusulas más extensas y detalladas"],"respuesta_correcta":1,"explicacion":"El valor de un acuerdo no se captura al firmar sino al ejecutar. Definir KPI, puntos de control y escalamiento durante la negociación evita que el valor prometido se pierda en la operación.","fuente":"Ertel & Gordon, The Point of the Deal"}]};
+
+const COMODINES_INICIALES = { mitad: true, experto: true, pasar: true };
+
+function crearEstadoInicial() {
+  return {
+    categorias: [],          // [{id, nombre, color, descripcion}]
+    preguntas: {},           // { categoriaId: [pregunta, pregunta, pregunta] }
+    categoriaActual: null,
+    indiceEnCategoria: 0,
+    puntaje: 0,
+    racha: 0,
+    cunas: {},               // { fundamentos: true, tacticas: false, ... }
+    respuestas: [],          // { preguntaId, categoria, correcta, segundos, comodin }
+    comodines: { ...COMODINES_INICIALES },
+    inicioPartida: null,
+  };
+}
+
+function categoriaCompleta(estado, categoriaId) {
+  const total = (estado.preguntas[categoriaId] || []).length;
+  const respondidas = estado.respuestas.filter((r) => r.categoria === categoriaId).length;
+  return respondidas >= total;
+}
+
+function aciertosEnCategoria(estado, categoriaId) {
+  return estado.respuestas.filter((r) => r.categoria === categoriaId && r.correcta).length;
+}
+
+function totalCategoriasCompletas(estado) {
+  return estado.categorias.filter((c) => categoriaCompleta(estado, c.id)).length;
+}
+
+function todasLasCategoriasCompletas(estado) {
+  return totalCategoriasCompletas(estado) === estado.categorias.length;
+}
+
+const BASE_POR_DIFICULTAD = { 1: 100, 2: 150, 3: 200 };
+const BONO_RACHA_POR_ACIERTO = 25;
+const TOPE_BONO_RACHA = 100;
+const BONO_POR_CUNA = 200;
+const BONO_PERFECTO = 500;
+
+/**
+ * @param {number} dificultad 1-3
+ * @param {number} segundosRestantes tiempo restante al responder (0 si se agotó)
+ * @param {number} duracionPregunta duración total asignada a la pregunta, en segundos
+ * @param {number} rachaDespues racha de aciertos consecutivos DESPUÉS de este acierto
+ * @param {'mitad'|'experto'|null} comodin comodín usado en esta pregunta
+ */
+function calcularPuntosAcierto(dificultad, segundosRestantes, duracionPregunta, rachaDespues, comodin) {
+  let base = BASE_POR_DIFICULTAD[dificultad] ?? BASE_POR_DIFICULTAD[1];
+  if (comodin === 'experto') base -= 25;
+
+  let bonoVelocidad = Math.round((base * segundosRestantes) / duracionPregunta * 0.5);
+  if (comodin === 'mitad') bonoVelocidad = Math.round(bonoVelocidad * 0.5);
+
+  const bonoRacha = Math.min(rachaDespues * BONO_RACHA_POR_ACIERTO, TOPE_BONO_RACHA);
+
+  return Math.max(0, base) + Math.max(0, bonoVelocidad) + bonoRacha;
+}
+
+function mezclar(arreglo) {
+  const copia = arreglo.slice();
+  for (let i = copia.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copia[i], copia[j]] = [copia[j], copia[i]];
+  }
+  return copia;
+}
+
+function barajarOpciones(pregunta) {
+  const indices = mezclar([0, 1, 2, 3]);
+  const opciones = indices.map((i) => pregunta.opciones[i]);
+  const respuestaCorrecta = indices.indexOf(pregunta.respuestaCorrecta);
+  return { ...pregunta, opciones, respuestaCorrecta };
+}
+
+function normalizarPregunta(pregunta) {
+  // El banco de preguntas usa snake_case (respuesta_correcta); el resto del
+  // juego trabaja con camelCase (respuestaCorrecta).
+  const { respuesta_correcta: respuestaCorrecta, ...resto } = pregunta;
+  return { ...resto, respuestaCorrecta: respuestaCorrecta ?? pregunta.respuestaCorrecta };
+}
+
+function agruparPorCategoria(preguntas) {
+  const grupos = {};
+  for (const p of preguntas) {
+    (grupos[p.categoria] = grupos[p.categoria] || []).push(p);
+  }
+  return grupos;
+}
+
+function elegirTresPorCategoria(banco) {
+  const grupos = agruparPorCategoria(banco.preguntas);
+  const preguntasPorCategoria = {};
+  for (const cat of banco.categorias) {
+    const disponibles = mezclar(grupos[cat.id] || []).slice(0, 3);
+    preguntasPorCategoria[cat.id] = disponibles
+      .sort((a, b) => a.dificultad - b.dificultad)
+      .map(normalizarPregunta)
+      .map(barajarOpciones);
+  }
+  return preguntasPorCategoria;
+}
+
+function cargarPartida() {
+  return {
+    categorias: BANCO_PREGUNTAS.categorias,
+    preguntas: elegirTresPorCategoria(BANCO_PREGUNTAS),
+  };
+}
+
+const HISTORIAL_CLAVE = 'ruletaNegociador.historial';
+const HISTORIAL_MAXIMO = 5;
+
+/**
+ * Comprueba si localStorage realmente funciona en este contexto (algunos
+ * sitios que insertan la página dentro de un iframe con sandbox, como el
+ * bloque "Insertar código HTML" de Google Sites, bloquean el almacenamiento
+ * o le dan un origen nuevo en cada recarga, así que lo guardado no
+ * sobrevive a F5 aunque el guardado en sí no falle).
+ */
+function detectarAlmacenamiento() {
+  let funciona = false;
+  try {
+    const clave = '__ruletaNegociador_test__';
+    localStorage.setItem(clave, '1');
+    funciona = localStorage.getItem(clave) === '1';
+    localStorage.removeItem(clave);
+  } catch (error) {
+    funciona = false;
+  }
+  let enIframe = false;
+  try {
+    enIframe = window.self !== window.top;
+  } catch (error) {
+    enIframe = true; // el acceso a window.top también puede bloquearse en un iframe con sandbox
+  }
+  return { funciona, enIframe };
+}
+
+const ALMACENAMIENTO = detectarAlmacenamiento();
+
+function cargarHistorial() {
+  if (!ALMACENAMIENTO.funciona) return [];
+  try {
+    const datos = JSON.parse(localStorage.getItem(HISTORIAL_CLAVE) || '[]');
+    return Array.isArray(datos) ? datos : [];
+  } catch (error) {
+    console.warn('No se pudo leer el historial local.', error);
+    return [];
+  }
+}
+
+function guardarResultadoHistorial(diagnostico) {
+  const historial = cargarHistorial();
+  historial.push({
+    fecha: new Date().toISOString(),
+    puntaje: diagnostico.puntaje,
+    cunasObtenidas: diagnostico.cunasObtenidas,
+    aciertos: diagnostico.aciertos,
+    totalPreguntas: diagnostico.totalPreguntas,
+  });
+  const recortado = historial.slice(-HISTORIAL_MAXIMO);
+  if (ALMACENAMIENTO.funciona) {
+    try {
+      localStorage.setItem(HISTORIAL_CLAVE, JSON.stringify(recortado));
+    } catch (error) {
+      console.warn('No se pudo guardar el historial local.', error);
+    }
+  }
+  return recortado;
+}
+
+const ENLACES_POR_CATEGORIA = {
+  fundamentos: '/recursos/fundamentos-negociacion',
+  preparacion: '/recursos/maan-zopa',
+  tacticas: '/recursos/tacticas-negociacion',
+  comunicacion: '/recursos/comunicacion-escucha',
+  conflicto: '/recursos/manejo-conflicto',
+  cierre: '/recursos/etica-cierre',
+};
+
+function clasificar(aciertos) {
+  if (aciertos === 3) {
+    return { etiqueta: 'Dominado', mensaje: 'Se sugiere pasar al recurso avanzado del sitio.' };
+  }
+  if (aciertos === 2) {
+    return { etiqueta: 'Sólido', mensaje: 'Repaso puntual del concepto fallado.' };
+  }
+  return { etiqueta: 'Por reforzar', mensaje: 'Conviene repasar el recurso completo de esta categoría.' };
+}
+
+function generarDiagnostico(estado) {
+  const porCategoria = estado.categorias.map((cat) => {
+    const aciertos = aciertosEnCategoria(estado, cat.id);
+    const total = (estado.preguntas[cat.id] || []).length;
+    const { etiqueta, mensaje } = clasificar(aciertos);
+    return {
+      categoriaId: cat.id,
+      nombre: cat.nombre,
+      color: cat.color,
+      aciertos,
+      total,
+      porcentaje: total ? Math.round((aciertos / total) * 100) : 0,
+      etiqueta,
+      mensaje,
+      enlace: ENLACES_POR_CATEGORIA[cat.id] || '/recursos',
+      cunaObtenida: !!estado.cunas[cat.id],
+    };
+  });
+
+  const totalAciertos = estado.respuestas.filter((r) => r.correcta).length;
+  const tiempoTotalSegundos = estado.respuestas.reduce((acc, r) => acc + (r.segundos || 0), 0);
+  const tiempoPromedio = estado.respuestas.length
+    ? Math.round(tiempoTotalSegundos / estado.respuestas.length)
+    : 0;
+
+  return {
+    puntaje: estado.puntaje,
+    cunasObtenidas: Object.values(estado.cunas).filter(Boolean).length,
+    aciertos: totalAciertos,
+    totalPreguntas: estado.respuestas.length,
+    tiempoPromedio,
+    porCategoria,
+  };
+}
+
+const RUEDA_R_EXTERIOR = 94;
+const RUEDA_R_INTERIOR = 24;
+const RUEDA_R_BASE = 104;
+const RUEDA_GAP_GRADOS = 4;
+const RUEDA_COLOR_VACIO = '#EFE6D8';
+
+function puntoEnCirculo(anguloGrados, radio, cx = 110, cy = 110) {
+  const rad = ((anguloGrados - 90) * Math.PI) / 180;
+  return [cx + radio * Math.cos(rad), cy + radio * Math.sin(rad)];
+}
+
+/** Traza una cuña "anular" (como una pieza de Trivial Pursuit): no llega al centro. */
+function trazarCunaAnular(anguloInicio, anguloFin, rExterior, rInterior) {
+  const [xOE, yOE] = puntoEnCirculo(anguloInicio, rExterior);
+  const [xOF, yOF] = puntoEnCirculo(anguloFin, rExterior);
+  const [xIF, yIF] = puntoEnCirculo(anguloFin, rInterior);
+  const [xIE, yIE] = puntoEnCirculo(anguloInicio, rInterior);
+  const grandeArco = anguloFin - anguloInicio > 180 ? 1 : 0;
+  return `M ${xOE} ${yOE} A ${rExterior} ${rExterior} 0 ${grandeArco} 1 ${xOF} ${yOF} L ${xIF} ${yIF} A ${rInterior} ${rInterior} 0 ${grandeArco} 0 ${xIE} ${yIE} Z`;
+}
+
+/** Aclara un color hexadecimal mezclándolo con blanco, para el brillo "plástico" de la cuña. */
+function aclararColor(hex, cantidad) {
+  const num = parseInt(hex.replace('#', ''), 16);
+  const r = Math.round(((num >> 16) & 255) + (255 - ((num >> 16) & 255)) * cantidad);
+  const g = Math.round(((num >> 8) & 255) + (255 - ((num >> 8) & 255)) * cantidad);
+  const b = Math.round((num & 255) + (255 - (num & 255)) * cantidad);
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
+/**
+ * Dibuja la rueda SVG dentro del contenedor dado, una cuña por categoría,
+ * a la manera de las fichas de Trivial Pursuit: cuñas separadas sobre un estuche.
+ * @param {HTMLElement} contenedor
+ * @param {Array<{id:string,nombre:string,color:string}>} categorias
+ */
+function dibujarRueda(contenedor, categorias) {
+  const n = categorias.length;
+  const pasoAngulo = 360 / n;
+  const svgns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(svgns, 'svg');
+  svg.setAttribute('viewBox', '0 0 220 220');
+  svg.setAttribute('class', 'rueda-svg');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', 'Progreso de la rueda del negociador');
+
+  const defs = document.createElementNS(svgns, 'defs');
+  categorias.forEach((cat) => {
+    const gradiente = document.createElementNS(svgns, 'linearGradient');
+    gradiente.setAttribute('id', `grad-${cat.id}`);
+    gradiente.setAttribute('x1', '0%');
+    gradiente.setAttribute('y1', '0%');
+    gradiente.setAttribute('x2', '100%');
+    gradiente.setAttribute('y2', '100%');
+    const paradaClara = document.createElementNS(svgns, 'stop');
+    paradaClara.setAttribute('offset', '0%');
+    paradaClara.setAttribute('stop-color', aclararColor(cat.color, 0.45));
+    const paradaOscura = document.createElementNS(svgns, 'stop');
+    paradaOscura.setAttribute('offset', '100%');
+    paradaOscura.setAttribute('stop-color', cat.color);
+    gradiente.appendChild(paradaClara);
+    gradiente.appendChild(paradaOscura);
+    defs.appendChild(gradiente);
+  });
+  svg.appendChild(defs);
+
+  const sombraBase = document.createElementNS(svgns, 'circle');
+  sombraBase.setAttribute('cx', '110');
+  sombraBase.setAttribute('cy', '115');
+  sombraBase.setAttribute('r', String(RUEDA_R_BASE));
+  sombraBase.setAttribute('class', 'rueda-base-sombra');
+  svg.appendChild(sombraBase);
+
+  const base = document.createElementNS(svgns, 'circle');
+  base.setAttribute('cx', '110');
+  base.setAttribute('cy', '110');
+  base.setAttribute('r', String(RUEDA_R_BASE));
+  base.setAttribute('class', 'rueda-base');
+  svg.appendChild(base);
+
+  categorias.forEach((cat, i) => {
+    const inicio = i * pasoAngulo + RUEDA_GAP_GRADOS / 2;
+    const fin = (i + 1) * pasoAngulo - RUEDA_GAP_GRADOS / 2;
+    const path = document.createElementNS(svgns, 'path');
+    path.setAttribute('d', trazarCunaAnular(inicio, fin, RUEDA_R_EXTERIOR, RUEDA_R_INTERIOR));
+    path.setAttribute('class', 'cuna');
+    path.setAttribute('data-categoria', cat.id);
+    path.setAttribute('fill', RUEDA_COLOR_VACIO);
+    svg.appendChild(path);
+  });
+
+  contenedor.innerHTML = '';
+  contenedor.appendChild(svg);
+}
+
+/**
+ * Enciende (o apaga) la cuña de una categoría con el color propio de esa categoría.
+ */
+function iluminarCuna(contenedor, categoria) {
+  const path = contenedor.querySelector(`path[data-categoria="${categoria.id}"]`);
+  if (!path) return;
+
+  path.setAttribute('fill', `url(#grad-${categoria.id})`);
+
+  if (window.gsap) {
+    window.gsap.fromTo(
+      path,
+      { scale: 1 },
+      {
+        scale: 1.08,
+        duration: 0.3,
+        transformOrigin: '110px 110px',
+        ease: 'back.out(2)',
+        yoyo: true,
+        repeat: 1,
+      }
+    );
+  }
+}
+
+function lanzarConfeti() {
+  if (typeof window.confetti === 'function') {
+    window.confetti({ particleCount: 150, spread: 90, origin: { y: 0.6 } });
+  }
+}
+
+const NOMBRES_COMODIN = { mitad: '50/50', experto: 'Consulta al experto', pasar: 'Pasar' };
+
+function mostrarPantalla(idPantalla) {
+  document.querySelectorAll('.pantalla').forEach((el) => el.classList.remove('activa'));
+  document.getElementById(idPantalla).classList.add('activa');
+}
+
+function abrirModal(idModal) {
+  document.getElementById(idModal).classList.remove('oculto');
+}
+
+function cerrarModal(idModal) {
+  document.getElementById(idModal).classList.add('oculto');
+}
+
+function actualizarMarcador(estado) {
+  document.getElementById('marcador-puntaje').textContent = estado.puntaje;
+  document.getElementById('marcador-racha').textContent = estado.racha;
+
+  const contenedor = document.getElementById('comodines-disponibles');
+  contenedor.innerHTML = '';
+  for (const [clave, disponible] of Object.entries(estado.comodines)) {
+    const span = document.createElement('span');
+    span.textContent = NOMBRES_COMODIN[clave] + (disponible ? '' : ' (usado)');
+    if (!disponible) span.style.opacity = '0.5';
+    contenedor.appendChild(span);
+  }
+}
+
+function renderTablero(estado, onSeleccionarCategoria) {
+  const contenedor = document.getElementById('tarjetas-categorias');
+  contenedor.innerHTML = '';
+
+  for (const categoria of estado.categorias) {
+    const completa = categoriaCompleta(estado, categoria.id);
+    const aciertos = aciertosEnCategoria(estado, categoria.id);
+    const total = (estado.preguntas[categoria.id] || []).length;
+
+    const boton = document.createElement('button');
+    boton.className = 'tarjeta-categoria';
+    boton.disabled = completa;
+    boton.innerHTML = `
+      <span class="franja-color" style="background:${categoria.color}"></span>
+      <span class="nombre-categoria">${categoria.nombre}</span>
+      <span class="progreso-categoria">${completa ? (estado.cunas[categoria.id] ? 'Cuña obtenida ✔' : 'Completada') : `${aciertos}/${total} respondidas`}</span>
+    `;
+    if (!completa) {
+      boton.addEventListener('click', () => onSeleccionarCategoria(categoria.id));
+    }
+    contenedor.appendChild(boton);
+  }
+
+  actualizarMarcador(estado);
+
+  const quedanCategorias = estado.categorias.some((c) => !categoriaCompleta(estado, c.id));
+  document.getElementById('btn-girar-rueda').disabled = !quedanCategorias;
+}
+
+function renderPregunta(pregunta, contexto, onResponder) {
+  document.getElementById('indicador-pregunta').textContent =
+    `Pregunta ${contexto.indice + 1} de ${contexto.total} · ${contexto.categoria.nombre}`;
+  document.getElementById('texto-pregunta').textContent = pregunta.pregunta;
+
+  document.getElementById('pista-experto').classList.add('oculto');
+  document.getElementById('pista-experto').textContent = '';
+
+  const contenedorOpciones = document.getElementById('opciones-pregunta');
+  contenedorOpciones.innerHTML = '';
+  pregunta.opciones.forEach((texto, indice) => {
+    const boton = document.createElement('button');
+    boton.className = 'opcion';
+    boton.dataset.indice = String(indice);
+    boton.innerHTML = `<span class="num-opcion">${indice + 1}</span>${texto}`;
+    boton.addEventListener('click', () => onResponder(indice));
+    contenedorOpciones.appendChild(boton);
+  });
+
+  ['btn-comodin-mitad', 'btn-comodin-experto', 'btn-comodin-pasar'].forEach((id) => {
+    document.getElementById(id).disabled = false;
+  });
+
+  actualizarCronometro(contexto.tiempoRestante, contexto.duracion, contexto.alertaEn);
+}
+
+function actualizarCronometro(segundosRestantes, duracion, alertaEn) {
+  const fraccion = Math.max(0, Math.min(1, segundosRestantes / duracion));
+  const grados = 360 * (1 - fraccion);
+
+  document.getElementById('cronometro-mano').setAttribute('transform', `rotate(${grados} 50 62)`);
+  document.getElementById('cronometro').classList.toggle('alerta', segundosRestantes <= alertaEn);
+  document.getElementById('cronometro-segundos').textContent = Math.max(0, Math.ceil(segundosRestantes));
+}
+
+function ocultarOpciones(indices) {
+  const botones = document.querySelectorAll('#opciones-pregunta .opcion');
+  indices.forEach((i) => botones[i]?.classList.add('oculta-5050'));
+}
+
+function mostrarPistaExperto(pista) {
+  const el = document.getElementById('pista-experto');
+  el.textContent = pista;
+  el.classList.remove('oculto');
+}
+
+function deshabilitarComodines() {
+  ['btn-comodin-mitad', 'btn-comodin-experto', 'btn-comodin-pasar'].forEach((id) => {
+    document.getElementById(id).disabled = true;
+  });
+}
+
+function marcarComodinUsado(clave) {
+  const idPorClave = { mitad: 'btn-comodin-mitad', experto: 'btn-comodin-experto', pasar: 'btn-comodin-pasar' };
+  const boton = document.getElementById(idPorClave[clave]);
+  if (boton) boton.disabled = true;
+}
+
+function bloquearOpciones() {
+  document.querySelectorAll('#opciones-pregunta .opcion').forEach((b) => (b.disabled = true));
+  deshabilitarComodines();
+}
+
+function marcarOpcionesRespondidas(pregunta, opcionElegida) {
+  const botones = document.querySelectorAll('#opciones-pregunta .opcion');
+  botones.forEach((boton, indice) => {
+    if (indice === pregunta.respuestaCorrecta) boton.classList.add('correcta');
+    else if (indice === opcionElegida) boton.classList.add('incorrecta');
+  });
+}
+
+function renderRetroalimentacion({ pregunta, correcta, esPasar, puntosGanados }) {
+  const resultado = document.getElementById('resultado-respuesta');
+  if (esPasar) {
+    resultado.textContent = 'Pregunta saltada';
+    resultado.className = 'resultado-respuesta';
+  } else {
+    resultado.textContent = correcta ? '¡Correcto!' : 'Incorrecto';
+    resultado.className = `resultado-respuesta ${correcta ? 'correcta' : 'incorrecta'}`;
+  }
+
+  document.getElementById('puntos-ganados').textContent =
+    puntosGanados > 0 ? `+${puntosGanados} puntos` : '';
+  document.getElementById('texto-explicacion').textContent = pregunta.explicacion;
+  document.getElementById('fuente-explicacion').textContent = pregunta.fuente ? `Fuente: ${pregunta.fuente}` : '';
+}
+
+function mostrarCunaGanada(categoria, esUltima) {
+  document.getElementById('titulo-cuna-ganada').textContent = `¡Cuña de ${categoria.nombre} obtenida!`;
+  document.getElementById('texto-cuna-ganada').textContent = esUltima
+    ? 'Completaste las seis cuñas: eres Negociador Maestro. Bono de 500 puntos.'
+    : 'Sigue así, ya tienes una cuña más iluminada en la rueda.';
+  abrirModal('overlay-cuna');
+}
+
+function colorPorEtiqueta(etiqueta) {
+  if (etiqueta === 'Dominado') return '#2e7d32';
+  if (etiqueta === 'Sólido') return '#F6AE2D';
+  return '#c62828';
+}
+
+function renderResultados(diagnostico) {
+  const resumen = document.getElementById('resumen-resultados');
+  resumen.innerHTML = `
+    <div class="dato"><span class="valor">${diagnostico.puntaje}</span>Puntaje</div>
+    <div class="dato"><span class="valor">${diagnostico.cunasObtenidas}/6</span>Cuñas</div>
+    <div class="dato"><span class="valor">${diagnostico.aciertos}/${diagnostico.totalPreguntas}</span>Aciertos</div>
+    <div class="dato"><span class="valor">${diagnostico.tiempoPromedio}s</span>Tiempo promedio</div>
+  `;
+
+  const lista = document.getElementById('diagnostico-categorias');
+  lista.innerHTML = '';
+  for (const item of diagnostico.porCategoria) {
+    const div = document.createElement('div');
+    div.className = 'diagnostico-item';
+    div.innerHTML = `
+      <div class="fila-cabecera">
+        <strong>${item.nombre}</strong>
+        <span class="etiqueta" style="background:${colorPorEtiqueta(item.etiqueta)}">${item.etiqueta}</span>
+      </div>
+      <div class="barra-progreso"><div class="barra-progreso-relleno" style="width:${item.porcentaje}%;background:${item.color}"></div></div>
+      <p>${item.mensaje} (${item.aciertos}/${item.total} correctas)</p>
+      <a href="${item.enlace}" target="_blank" rel="noopener">Ver recurso de ${item.nombre}</a>
+    `;
+    lista.appendChild(div);
+  }
+}
+
+function formatearFechaCorta(iso) {
+  const fecha = new Date(iso);
+  return fecha.toLocaleDateString('es-GT', { day: 'numeric', month: 'short' });
+}
+
+/**
+ * Muestra una tabla con las últimas partidas (hasta 5) guardadas en este
+ * navegador, más reciente primero, con el cambio de puntaje respecto a la
+ * partida previa. Se usa dentro del modal que abre el gauge de progreso.
+ */
+/**
+ * Aviso opcional sobre el almacenamiento local, para que una pérdida de
+ * progreso al recargar (por ejemplo dentro de una inserción de Google
+ * Sites) se entienda como una limitación del contexto y no como un error.
+ */
+function notaAlmacenamiento() {
+  if (!ALMACENAMIENTO.funciona) {
+    return '<p class="historial-nota">⚠️ Este navegador no permite guardar tu progreso en esta ventana, así que no se conservará entre partidas.</p>';
+  }
+  if (ALMACENAMIENTO.enIframe) {
+    return '<p class="historial-nota">⚠️ Este juego está insertado dentro de otra página. Si tu progreso desaparece al recargar (F5), es porque esa inserción no conserva el almacenamiento entre recargas — no es un error del juego.</p>';
+  }
+  return '';
+}
+
+function renderHistorialTabla(historial, idContenedor) {
+  const contenedor = document.getElementById(idContenedor);
+  contenedor.innerHTML = notaAlmacenamiento();
+
+  if (historial.length === 0) {
+    contenedor.innerHTML += '<p class="historial-mensaje">Todavía no hay partidas registradas en este navegador.</p>';
+    return;
+  }
+
+  const masRecientePrimero = historial.slice().reverse();
+  const filas = masRecientePrimero
+    .map((resultado, indice) => {
+      const partidaAnterior = masRecientePrimero[indice + 1];
+      let celdaCambio = '<span class="historial-cambio neutral">—</span>';
+      if (partidaAnterior) {
+        const delta = resultado.puntaje - partidaAnterior.puntaje;
+        if (delta > 0) celdaCambio = `<span class="historial-cambio mejora">▲ +${delta}</span>`;
+        else if (delta < 0) celdaCambio = `<span class="historial-cambio retroceso">▼ ${delta}</span>`;
+        else celdaCambio = '<span class="historial-cambio neutral">▬ 0</span>';
+      }
+      return `
+        <tr class="${indice === 0 ? 'historial-fila-actual' : ''}">
+          <td>${formatearFechaCorta(resultado.fecha)}</td>
+          <td class="historial-celda-puntaje">${resultado.puntaje}</td>
+          <td>${celdaCambio}</td>
+          <td>${resultado.cunasObtenidas}/6</td>
+          <td>${resultado.aciertos}/${resultado.totalPreguntas}</td>
+        </tr>`;
+    })
+    .join('');
+
+  const envoltorio = document.createElement('div');
+  envoltorio.className = 'historial-tabla-contenedor';
+  envoltorio.innerHTML = `
+    <table class="historial-tabla">
+      <thead>
+        <tr><th>Fecha</th><th>Puntaje</th><th>Cambio</th><th>Cuñas</th><th>Aciertos</th></tr>
+      </thead>
+      <tbody>${filas}</tbody>
+    </table>
+  `;
+  contenedor.appendChild(envoltorio);
+}
+
+/**
+ * Versión compacta (sin tabla ni scroll) del historial, para la pantalla de
+ * resultados: la frase de tendencia y una fila de puntajes con flechas.
+ */
+function renderHistorialCompacto(historial) {
+  const contenedor = document.getElementById('historial-resultados');
+  contenedor.innerHTML = notaAlmacenamiento();
+
+  if (historial.length === 0) {
+    contenedor.innerHTML += '<p class="historial-mensaje">Esta es tu primera partida registrada en este navegador.</p>';
+    return;
+  }
+
+  if (historial.length >= 2) {
+    const actual = historial[historial.length - 1];
+    const anterior = historial[historial.length - 2];
+    const delta = actual.puntaje - anterior.puntaje;
+    const tendencia = document.createElement('p');
+    if (delta > 0) {
+      tendencia.className = 'historial-tendencia mejora';
+      tendencia.textContent = `▲ +${delta} puntos respecto a tu partida anterior`;
+    } else if (delta < 0) {
+      tendencia.className = 'historial-tendencia retroceso';
+      tendencia.textContent = `▼ ${delta} puntos respecto a tu partida anterior`;
+    } else {
+      tendencia.className = 'historial-tendencia neutral';
+      tendencia.textContent = '▬ Mismo puntaje que tu partida anterior';
+    }
+    contenedor.appendChild(tendencia);
+  }
+
+  const fila = document.createElement('div');
+  fila.className = 'historial-compacto';
+  historial.forEach((resultado, indice) => {
+    if (indice > 0) {
+      const flecha = document.createElement('span');
+      flecha.className = 'historial-mini-flecha';
+      flecha.textContent = '→';
+      fila.appendChild(flecha);
+    }
+    const anterior = historial[indice - 1];
+    let clase = 'neutral';
+    if (anterior) {
+      if (resultado.puntaje > anterior.puntaje) clase = 'mejora';
+      else if (resultado.puntaje < anterior.puntaje) clase = 'retroceso';
+    }
+    const punto = document.createElement('span');
+    punto.className = `historial-mini-punto ${clase}`;
+    punto.textContent = resultado.puntaje;
+    fila.appendChild(punto);
+  });
+  contenedor.appendChild(fila);
+}
+
+/**
+ * Calcula un valor 0-100 para el gauge de progreso: qué proporción de las
+ * transiciones entre partidas consecutivas (hasta 5 partidas → 4 pares)
+ * fue una mejora. 50 = neutral/sin datos suficientes.
+ */
+function calcularProgreso(historial) {
+  if (historial.length === 0) return { valor: 50, etiqueta: 'Sin datos aún' };
+  if (historial.length === 1) return { valor: 50, etiqueta: 'Juega de nuevo' };
+
+  let puntos = 0;
+  let pares = 0;
+  for (let i = 1; i < historial.length; i++) {
+    pares += 1;
+    if (historial[i].puntaje > historial[i - 1].puntaje) puntos += 1;
+    else if (historial[i].puntaje === historial[i - 1].puntaje) puntos += 0.5;
+  }
+  const valor = Math.round((puntos / pares) * 100);
+  return { valor, etiqueta: `${valor}%` };
+}
+
+function actualizarGauge(historial) {
+  const { valor, etiqueta } = calcularProgreso(historial);
+  const angulo = -90 + (valor / 100) * 180;
+  document.getElementById('gauge-aguja').setAttribute('transform', `rotate(${angulo} 70 82)`);
+  document.getElementById('gauge-valor-texto').textContent = etiqueta;
+}
+
+const DURACION_PREGUNTA = 25;
+const UMBRAL_CUNA = 2; // aciertos mínimos de 3 para ganar la cuña
+const SEGUNDOS_ALERTA = 8;
+
+/**
+ * Controlador de la partida. Recibe un objeto de callbacks para notificar a la UI.
+ * @param {object} callbacks
+ */
+function crearJuego(callbacks) {
+  let estado = crearEstadoInicial();
+  let temporizadorId = null;
+  let tiempoRestante = DURACION_PREGUNTA;
+  let comodinUsadoPreguntaActual = null;
+  let opcionesOcultas = [];
+  let bloqueada = false; // evita doble clic tras responder
+
+  function detenerTemporizador() {
+    if (temporizadorId !== null) {
+      clearInterval(temporizadorId);
+      temporizadorId = null;
+    }
+  }
+
+  function iniciarPartida({ categorias, preguntas }) {
+    estado = crearEstadoInicial();
+    estado.categorias = categorias;
+    estado.preguntas = preguntas;
+    estado.inicioPartida = Date.now();
+    for (const cat of categorias) estado.cunas[cat.id] = false;
+    callbacks.onEstadoActualizado?.(estado);
+  }
+
+  function preguntaActual() {
+    if (!estado.categoriaActual) return null;
+    return estado.preguntas[estado.categoriaActual][estado.indiceEnCategoria];
+  }
+
+  function seleccionarCategoria(categoriaId) {
+    if (categoriaCompleta(estado, categoriaId)) return;
+    estado.categoriaActual = categoriaId;
+    estado.indiceEnCategoria = 0;
+    mostrarPreguntaActual();
+  }
+
+  function mostrarPreguntaActual() {
+    bloqueada = false;
+    comodinUsadoPreguntaActual = null;
+    opcionesOcultas = [];
+    tiempoRestante = DURACION_PREGUNTA;
+
+    const pregunta = preguntaActual();
+    const categoria = estado.categorias.find((c) => c.id === estado.categoriaActual);
+
+    callbacks.onPreguntaMostrada?.(pregunta, {
+      indice: estado.indiceEnCategoria,
+      total: estado.preguntas[estado.categoriaActual].length,
+      categoria,
+      tiempoRestante,
+      duracion: DURACION_PREGUNTA,
+      alertaEn: SEGUNDOS_ALERTA,
+    });
+
+    iniciarTemporizador();
+  }
+
+  function iniciarTemporizador() {
+    detenerTemporizador();
+    temporizadorId = setInterval(() => {
+      tiempoRestante -= 1;
+      callbacks.onTiempoActualizado?.(tiempoRestante, SEGUNDOS_ALERTA);
+      if (tiempoRestante <= 0) {
+        detenerTemporizador();
+        registrarRespuesta(null);
+      }
+    }, 1000);
+  }
+
+  function usarComodinMitad() {
+    if (!estado.comodines.mitad || comodinUsadoPreguntaActual || bloqueada) return;
+    const pregunta = preguntaActual();
+    const incorrectas = [0, 1, 2, 3].filter((i) => i !== pregunta.respuestaCorrecta);
+    opcionesOcultas = incorrectas.sort(() => Math.random() - 0.5).slice(0, 2);
+    estado.comodines.mitad = false;
+    comodinUsadoPreguntaActual = 'mitad';
+    callbacks.onComodinUsado?.('mitad', { opcionesOcultas });
+    callbacks.onComodinesActualizados?.(estado.comodines);
+  }
+
+  function usarComodinExperto() {
+    if (!estado.comodines.experto || comodinUsadoPreguntaActual || bloqueada) return;
+    const pregunta = preguntaActual();
+    estado.comodines.experto = false;
+    comodinUsadoPreguntaActual = 'experto';
+    const pista = pregunta.explicacion.split('.')[0] + '.';
+    callbacks.onComodinUsado?.('experto', { pista });
+    callbacks.onComodinesActualizados?.(estado.comodines);
+  }
+
+  function usarComodinPasar() {
+    if (!estado.comodines.pasar || comodinUsadoPreguntaActual || bloqueada) return;
+    estado.comodines.pasar = false;
+    comodinUsadoPreguntaActual = 'pasar';
+    callbacks.onComodinesActualizados?.(estado.comodines);
+    registrarRespuesta(null, true);
+  }
+
+  function responder(indiceOpcion) {
+    if (bloqueada) return;
+    registrarRespuesta(indiceOpcion);
+  }
+
+  function registrarRespuesta(indiceOpcion, esPase = false) {
+    if (bloqueada) return;
+    bloqueada = true;
+    detenerTemporizador();
+
+    const pregunta = preguntaActual();
+    const esPasar = esPase || comodinUsadoPreguntaActual === 'pasar';
+    const correcta = !esPasar && indiceOpcion === pregunta.respuestaCorrecta;
+    const segundos = DURACION_PREGUNTA - tiempoRestante;
+
+    let puntosGanados = 0;
+    if (correcta) {
+      estado.racha += 1;
+      puntosGanados = calcularPuntosAcierto(
+        pregunta.dificultad,
+        Math.max(tiempoRestante, 0),
+        DURACION_PREGUNTA,
+        estado.racha,
+        comodinUsadoPreguntaActual
+      );
+      estado.puntaje += puntosGanados;
+    } else if (!esPasar) {
+      estado.racha = 0;
+    }
+    // Pasar: no penaliza la racha (no se reinicia ni se incrementa).
+
+    estado.respuestas.push({
+      preguntaId: pregunta.id,
+      categoria: pregunta.categoria,
+      correcta,
+      segundos,
+      comodin: comodinUsadoPreguntaActual,
+    });
+
+    callbacks.onRespuestaFinal?.({
+      pregunta,
+      correcta,
+      esPasar,
+      opcionElegida: indiceOpcion,
+      puntosGanados,
+      puntajeTotal: estado.puntaje,
+      racha: estado.racha,
+    });
+    callbacks.onEstadoActualizado?.(estado);
+  }
+
+  function continuar() {
+    const categoriaId = estado.categoriaActual;
+    const totalEnCategoria = estado.preguntas[categoriaId].length;
+    estado.indiceEnCategoria += 1;
+
+    if (estado.indiceEnCategoria < totalEnCategoria) {
+      mostrarPreguntaActual();
+      return;
+    }
+
+    // Categoría terminada: evaluar cuña
+    const aciertos = estado.respuestas.filter(
+      (r) => r.categoria === categoriaId && r.correcta
+    ).length;
+    const gananCuna = aciertos >= UMBRAL_CUNA;
+
+    if (gananCuna) {
+      estado.cunas[categoriaId] = true;
+      estado.puntaje += BONO_POR_CUNA;
+    }
+
+    estado.categoriaActual = null;
+    callbacks.onEstadoActualizado?.(estado);
+
+    const categoria = estado.categorias.find((c) => c.id === categoriaId);
+    const esUltima = todasLasCategoriasCompletas(estado);
+
+    function finalizarTransicion() {
+      if (esUltima) {
+        estado.puntaje += BONO_PERFECTO_SI_APLICA(estado);
+        callbacks.onEstadoActualizado?.(estado);
+        callbacks.onFinDePartida?.(estado);
+      } else {
+        callbacks.onVolverAlTablero?.(estado);
+      }
+    }
+
+    if (gananCuna) {
+      callbacks.onCunaGanada?.(categoria, esUltima, finalizarTransicion);
+    } else {
+      finalizarTransicion();
+    }
+  }
+
+  function BONO_PERFECTO_SI_APLICA(estadoActual) {
+    const todasLasCunas = estadoActual.categorias.every((c) => estadoActual.cunas[c.id]);
+    return todasLasCunas ? BONO_PERFECTO : 0;
+  }
+
+  function obtenerEstado() {
+    return estado;
+  }
+
+  return {
+    iniciarPartida,
+    seleccionarCategoria,
+    responder,
+    continuar,
+    usarComodinMitad,
+    usarComodinExperto,
+    usarComodinPasar,
+    obtenerEstado,
+  };
+}
+
+const ruedaContenedor = document.getElementById('rueda-contenedor');
+let datosPartida = null;
+let preguntaActualElegida = null;
+
+const juego = crearJuego({
+  onEstadoActualizado(estado) {
+    if (document.getElementById('pantalla-tablero').classList.contains('activa')) {
+      actualizarMarcador(estado);
+    }
+  },
+
+  onPreguntaMostrada(pregunta, contexto) {
+    preguntaActualElegida = null;
+    mostrarPantalla('pantalla-pregunta');
+    renderPregunta(pregunta, contexto, responderPregunta);
+  },
+
+  onTiempoActualizado(segundosRestantes, alertaEn) {
+    actualizarCronometro(Math.max(segundosRestantes, 0), 25, alertaEn);
+  },
+
+  onComodinUsado(clave, detalle) {
+    marcarComodinUsado(clave);
+    if (clave === 'mitad') ocultarOpciones(detalle.opcionesOcultas);
+    if (clave === 'experto') mostrarPistaExperto(detalle.pista);
+  },
+
+  onComodinesActualizados() {
+    // El marcador se refresca junto con el estado general.
+  },
+
+  onRespuestaFinal(resultado) {
+    bloquearOpciones();
+    if (!resultado.esPasar) {
+      marcarOpcionesRespondidas(resultado.pregunta, resultado.opcionElegida);
+    }
+    setTimeout(() => {
+      mostrarPantalla('pantalla-retroalimentacion');
+      renderRetroalimentacion(resultado);
+    }, 700);
+  },
+
+  onCunaGanada(categoria, esUltima, continuarLuego) {
+    iluminarCuna(ruedaContenedor, categoria);
+    if (esUltima) lanzarConfeti();
+    mostrarCunaGanada(categoria, esUltima);
+    document.getElementById('btn-seguir-cuna').onclick = () => {
+      cerrarModal('overlay-cuna');
+      continuarLuego();
+    };
+  },
+
+  onVolverAlTablero(estado) {
+    mostrarPantalla('pantalla-tablero');
+    renderTablero(estado, seleccionarCategoria);
+  },
+
+  onFinDePartida(estado) {
+    const diagnostico = generarDiagnostico(estado);
+    const historial = guardarResultadoHistorial(diagnostico);
+    mostrarPantalla('pantalla-resultados');
+    renderResultados(diagnostico);
+    renderHistorialCompacto(historial);
+  },
+});
+
+function responderPregunta(indiceOpcion) {
+  preguntaActualElegida = indiceOpcion;
+  juego.responder(indiceOpcion);
+}
+
+function seleccionarCategoria(categoriaId) {
+  juego.seleccionarCategoria(categoriaId);
+}
+
+const RUEDA_GIRO_DURACION_MS = 3200;
+const RUEDA_GIRO_VUELTAS_EXTRA = 5;
+let rotacionRueda = 0;
+
+/**
+ * Gira la rueda de progreso hasta detenerse en una categoría pendiente
+ * elegida al azar, y la selecciona automáticamente al terminar.
+ */
+function girarRueda() {
+  const estado = juego.obtenerEstado();
+  const pendientes = estado.categorias.filter((c) => !categoriaCompleta(estado, c.id));
+  if (pendientes.length === 0) return;
+
+  const elegida = pendientes[Math.floor(Math.random() * pendientes.length)];
+  const indice = estado.categorias.findIndex((c) => c.id === elegida.id);
+  const pasoAngulo = 360 / estado.categorias.length;
+  const anguloCentro = indice * pasoAngulo + pasoAngulo / 2;
+
+  const residuoObjetivo = (360 - anguloCentro) % 360;
+  const residuoActual = ((rotacionRueda % 360) + 360) % 360;
+  const avance = ((residuoObjetivo - residuoActual) + 360) % 360;
+  rotacionRueda += avance + 360 * RUEDA_GIRO_VUELTAS_EXTRA;
+
+  document.getElementById('btn-girar-rueda').disabled = true;
+  document.querySelectorAll('#tarjetas-categorias .tarjeta-categoria').forEach((b) => (b.disabled = true));
+  ruedaContenedor.style.transform = `rotate(${rotacionRueda}deg)`;
+
+  setTimeout(() => {
+    seleccionarCategoria(elegida.id);
+  }, RUEDA_GIRO_DURACION_MS);
+}
+
+function iniciarCarga() {
+  datosPartida = cargarPartida();
+  juego.iniciarPartida(datosPartida);
+  dibujarRueda(ruedaContenedor, datosPartida.categorias);
+  actualizarGauge(cargarHistorial());
+
+  rotacionRueda = 0;
+  ruedaContenedor.style.transition = 'none';
+  ruedaContenedor.style.transform = 'rotate(0deg)';
+  void ruedaContenedor.offsetWidth;
+  ruedaContenedor.style.transition = '';
+
+  mostrarPantalla('pantalla-tablero');
+  renderTablero(juego.obtenerEstado(), seleccionarCategoria);
+}
+
+document.getElementById('btn-jugar').addEventListener('click', iniciarCarga);
+document.getElementById('btn-jugar-de-nuevo').addEventListener('click', iniciarCarga);
+document.getElementById('btn-girar-rueda').addEventListener('click', girarRueda);
+
+document.getElementById('btn-como-se-juega').addEventListener('click', () => abrirModal('modal-instrucciones'));
+document.getElementById('btn-cerrar-instrucciones').addEventListener('click', () => cerrarModal('modal-instrucciones'));
+
+document.getElementById('btn-gauge-progreso').addEventListener('click', () => {
+  renderHistorialTabla(cargarHistorial(), 'historial-resultados-modal');
+  abrirModal('modal-historial');
+});
+document.getElementById('btn-cerrar-historial').addEventListener('click', () => cerrarModal('modal-historial'));
+
+document.getElementById('btn-continuar').addEventListener('click', () => juego.continuar());
+
+document.getElementById('btn-comodin-mitad').addEventListener('click', () => juego.usarComodinMitad());
+document.getElementById('btn-comodin-experto').addEventListener('click', () => juego.usarComodinExperto());
+document.getElementById('btn-comodin-pasar').addEventListener('click', () => juego.usarComodinPasar());
+
+// Navegación con teclado: 1-4 para responder, Enter para continuar.
+document.addEventListener('keydown', (evento) => {
+  const pantallaPregunta = document.getElementById('pantalla-pregunta');
+  const pantallaRetro = document.getElementById('pantalla-retroalimentacion');
+
+  if (pantallaPregunta.classList.contains('activa') && ['1', '2', '3', '4'].includes(evento.key)) {
+    const indice = Number(evento.key) - 1;
+    const boton = document.querySelectorAll('#opciones-pregunta .opcion')[indice];
+    if (boton && !boton.disabled) boton.click();
+  }
+
+  if (pantallaRetro.classList.contains('activa') && evento.key === 'Enter') {
+    document.getElementById('btn-continuar').click();
+  }
+});
+</script>
+</body>
+</html>
