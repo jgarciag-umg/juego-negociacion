@@ -21,6 +21,7 @@
   --color-papel: #fffaf2;
   --fuente-comic: 'Bangers', 'Segoe UI', system-ui, sans-serif;
   --radio: 16px;
+  --rueda-giro-duracion: 4200ms;
   --borde-comic: 3px solid var(--color-tinta);
   --sombra: 6px 6px 0 var(--color-tinta);
   --sombra-chica: 4px 4px 0 var(--color-tinta);
@@ -168,14 +169,21 @@ h1, h2, h3 {
 .cuna-ganada { text-align: center; }
 
 /* Tablero */
+/* Tablero: todo el contenido va sobre un panel para que no "flote" en el naranja. */
+.panel-tablero { padding: 1.5rem; }
+
 .encabezado-partida {
   display: flex;
   gap: 1.5rem;
   align-items: center;
   flex-wrap: wrap;
   margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem;
+  border: 2px solid var(--color-tinta);
+  border-radius: var(--radio);
+  background: #fdf0da;
 }
-.rueda-envoltura { position: relative; width: 180px; flex: 0 0 180px; }
+.rueda-envoltura { position: relative; width: 240px; flex: 0 0 240px; }
 .rueda-puntero {
   position: absolute;
   top: -12px;
@@ -186,7 +194,7 @@ h1, h2, h3 {
   border-left: 12px solid transparent;
   border-right: 12px solid transparent;
   border-top: 20px solid var(--color-tinta);
-  z-index: 2;
+  z-index: 3;
 }
 .rueda-puntero::after {
   content: '';
@@ -200,8 +208,8 @@ h1, h2, h3 {
   border-top: 13px solid var(--color-acento);
 }
 .rueda-contenedor {
-  width: 180px;
-  transition: transform 3.2s cubic-bezier(0.15, 0.85, 0.15, 1);
+  width: 240px;
+  transition: transform var(--rueda-giro-duracion) cubic-bezier(0.5, 1, 0.89, 1);
 }
 .tablero-encabezado-categorias {
   display: flex;
@@ -212,11 +220,105 @@ h1, h2, h3 {
   margin-bottom: 1rem;
 }
 .tablero-encabezado-categorias h2 { margin: 0; }
-#btn-girar-rueda:disabled { opacity: 0.5; cursor: not-allowed; }
+.pista-girar { margin: 0; font-size: 0.85rem; color: #52606d; }
+
+/* Botón "Girar" en el eje de la rueda */
+.rueda-girar-hub {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  width: 33%;
+  height: 33%;
+  padding: 0;
+  border-radius: 50%;
+  border: 3px solid var(--color-tinta);
+  background: var(--color-acento);
+  color: #fff;
+  font-family: var(--fuente-comic);
+  font-size: 1rem;
+  line-height: 1;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--color-tinta);
+  transition: transform 0.12s, box-shadow 0.12s, background 0.2s;
+}
+.rueda-girar-hub:hover:not(:disabled) { background: #ff7a2e; }
+.rueda-girar-hub:active:not(:disabled) {
+  transform: translate(-50%, -50%) scale(0.94);
+  box-shadow: 0 1px 0 var(--color-tinta);
+}
+.rueda-girar-hub:focus-visible { outline: 3px solid var(--color-primario-claro); outline-offset: 3px; }
+.rueda-girar-hub:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+.rueda-girar-hub.girando { animation: pulsoHub 0.5s ease-in-out infinite alternate; }
+@keyframes pulsoHub {
+  from { transform: translate(-50%, -50%) scale(1); }
+  to { transform: translate(-50%, -50%) scale(1.06); }
+}
+
+/* Cartel de la categoría ganadora al detenerse la rueda */
+.rueda-ganadora {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.5);
+  z-index: 5;
+  width: 102%;
+  padding: 0.7rem 0.6rem;
+  border-radius: 14px;
+  border: 4px solid var(--color-tinta);
+  background: var(--color-papel);
+  box-shadow: var(--sombra);
+  font-family: var(--fuente-comic);
+  font-size: 1.05rem;
+  line-height: 1.15;
+  text-align: center;
+  color: var(--color-primario);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease-out, transform 0.28s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.rueda-ganadora.visible { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-2deg); }
+.rueda-ganadora .rueda-ganadora-titulo {
+  display: block;
+  margin-bottom: 0.15rem;
+  font-size: 0.78rem;
+  letter-spacing: 1.5px;
+  color: var(--color-acento);
+}
+/* Mientras se anuncia la ganadora el eje se apaga para no estorbar. */
+.rueda-envoltura.anunciando .rueda-girar-hub { opacity: 0; transition: opacity 0.15s; }
+.rueda-envoltura.anunciando .rueda-contenedor { filter: brightness(0.94); }
+
 .rueda-svg { width: 100%; height: auto; overflow: visible; }
 .rueda-base-sombra { fill: #E0A100; }
 .rueda-base { fill: #FFC738; stroke: var(--color-tinta); stroke-width: 4; }
 .cuna { stroke: var(--color-tinta); stroke-width: 3; stroke-linejoin: round; transition: fill 0.3s; }
+.cuna-etiqueta {
+  font-family: var(--fuente-comic);
+  font-size: 11px;
+  fill: var(--color-primario);
+  letter-spacing: 0.3px;
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: rgba(255, 250, 242, 0.9);
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
+}
+.cuna-etiqueta.encendida { fill: #fff; stroke: rgba(22, 19, 15, 0.55); }
+
+.boton-sonido {
+  margin-top: 0.5rem;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.75rem;
+  border-radius: 999px;
+  border: 2px solid var(--color-tinta);
+  background: var(--color-papel);
+  cursor: pointer;
+  font-family: inherit;
+}
+.boton-sonido:focus-visible { outline: 3px solid var(--color-primario-claro); outline-offset: 2px; }
 .marcador { font-weight: 600; }
 .comodines-disponibles { display: flex; gap: 0.4rem; margin-top: 0.5rem; }
 .comodines-disponibles span {
@@ -259,7 +361,7 @@ h1, h2, h3 {
   border-radius: var(--radio);
   border: 3px solid var(--color-tinta);
   box-shadow: var(--sombra-chica);
-  background: var(--color-papel);
+  background: #fff;
   padding: 1rem;
   text-align: left;
   cursor: pointer;
@@ -425,9 +527,11 @@ h1, h2, h3 {
 
 /* Responsive */
 @media (max-width: 480px) {
-  .rueda-envoltura { flex-basis: 100%; }
+  .rueda-envoltura { width: 220px; flex: 0 0 220px; margin: 0 auto; }
+  .rueda-contenedor { width: 220px; }
   .encabezado-partida { justify-content: center; text-align: center; }
   .gauge-boton { margin-left: 0; }
+  .rueda-ganadora { font-size: 0.95rem; }
 }
 
 @keyframes aparecer {
@@ -503,15 +607,19 @@ h1, h2, h3 {
 
   <!-- [4] TABLERO -->
   <section id="pantalla-tablero" class="pantalla">
+   <div class="tarjeta panel-tablero">
     <div class="encabezado-partida">
       <div class="rueda-envoltura">
         <div class="rueda-puntero" aria-hidden="true"></div>
         <div id="rueda-contenedor" class="rueda-contenedor" aria-label="Progreso de la rueda"></div>
+        <button id="btn-girar-rueda" class="rueda-girar-hub" title="Girar la rueda">Girar</button>
+        <div id="rueda-ganadora" class="rueda-ganadora" role="status" aria-live="polite"></div>
       </div>
       <div class="marcador">
         <p>Puntaje: <span id="marcador-puntaje">0</span></p>
         <p>Racha: <span id="marcador-racha">0</span></p>
         <div class="comodines-disponibles" id="comodines-disponibles"></div>
+        <button id="btn-sonido" class="boton-sonido" aria-pressed="true" title="Activar o silenciar los sonidos">🔊 Sonido</button>
       </div>
       <button id="btn-gauge-progreso" class="gauge-boton" title="Ver tus últimos resultados" aria-haspopup="dialog">
         <svg id="gauge-svg" class="gauge-svg" viewBox="0 0 140 100" aria-hidden="true">
@@ -532,9 +640,10 @@ h1, h2, h3 {
     </div>
     <div class="tablero-encabezado-categorias">
       <h2>Elige una categoría</h2>
-      <button id="btn-girar-rueda" class="boton boton-secundario">🎡 Girar la rueda</button>
+      <p class="pista-girar">…o pulsa <strong>Girar</strong> en el centro de la rueda</p>
     </div>
     <div id="tarjetas-categorias" class="tarjetas-categorias"></div>
+   </div>
   </section>
 
   <!-- [5] PREGUNTA -->
@@ -835,10 +944,24 @@ function generarDiagnostico(estado) {
 }
 
 const RUEDA_R_EXTERIOR = 94;
-const RUEDA_R_INTERIOR = 24;
+const RUEDA_R_INTERIOR = 38;
 const RUEDA_R_BASE = 104;
 const RUEDA_GAP_GRADOS = 4;
 const RUEDA_COLOR_VACIO = '#EFE6D8';
+
+/** Nombres cortos para que quepan dentro de la cuña de la rueda. */
+const RUEDA_ETIQUETAS_CORTAS = {
+  fundamentos: 'Fundamentos',
+  preparacion: 'Preparación',
+  tacticas: 'Tácticas',
+  comunicacion: 'Comunicación',
+  conflicto: 'Conflicto',
+  cierre: 'Cierre',
+};
+
+function etiquetaCortaCategoria(categoria) {
+  return RUEDA_ETIQUETAS_CORTAS[categoria.id] || categoria.nombre.split(/[\s:,]+/)[0];
+}
 
 function puntoEnCirculo(anguloGrados, radio, cx = 110, cy = 110) {
   const rad = ((anguloGrados - 90) * Math.PI) / 180;
@@ -925,8 +1048,39 @@ function dibujarRueda(contenedor, categorias) {
     svg.appendChild(path);
   });
 
+  // Nombre de cada categoría, escrito a lo largo del radio de su cuña.
+  categorias.forEach((cat, i) => {
+    const anguloCentro = i * pasoAngulo + pasoAngulo / 2;
+    const radioMedio = (RUEDA_R_EXTERIOR + RUEDA_R_INTERIOR) / 2;
+    const [tx, ty] = puntoEnCirculo(anguloCentro, radioMedio);
+    // En la mitad inferior el texto se voltea para no quedar de cabeza.
+    const rotacion = anguloCentro > 180 ? anguloCentro + 90 : anguloCentro - 90;
+
+    const texto = document.createElementNS(svgns, 'text');
+    texto.setAttribute('class', 'cuna-etiqueta');
+    texto.setAttribute('data-etiqueta', cat.id);
+    texto.setAttribute('x', String(tx));
+    texto.setAttribute('y', String(ty));
+    texto.setAttribute('text-anchor', 'middle');
+    texto.setAttribute('dominant-baseline', 'central');
+    texto.setAttribute('transform', `rotate(${rotacion}, ${tx}, ${ty})`);
+    texto.textContent = etiquetaCortaCategoria(cat);
+    svg.appendChild(texto);
+  });
+
   contenedor.innerHTML = '';
   contenedor.appendChild(svg);
+
+  // Ya en el DOM se puede medir: los nombres largos se condensan para no
+  // desbordar el ancho de su cuña.
+  const anchoMaximo = RUEDA_R_EXTERIOR - RUEDA_R_INTERIOR - 8;
+  svg.querySelectorAll('.cuna-etiqueta').forEach((texto) => {
+    if (typeof texto.getComputedTextLength !== 'function') return;
+    if (texto.getComputedTextLength() > anchoMaximo) {
+      texto.setAttribute('textLength', String(anchoMaximo));
+      texto.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+    }
+  });
 }
 
 /**
@@ -937,6 +1091,9 @@ function iluminarCuna(contenedor, categoria) {
   if (!path) return;
 
   path.setAttribute('fill', `url(#grad-${categoria.id})`);
+
+  const etiqueta = contenedor.querySelector(`text[data-etiqueta="${categoria.id}"]`);
+  if (etiqueta) etiqueta.classList.add('encendida');
 
   if (window.gsap) {
     window.gsap.fromTo(
@@ -1550,6 +1707,8 @@ const juego = crearJuego({
     bloquearOpciones();
     if (!resultado.esPasar) {
       marcarOpcionesRespondidas(resultado.pregunta, resultado.opcionElegida);
+      if (resultado.correcta) sonarAcierto();
+      else sonarError();
     }
     setTimeout(() => {
       mostrarPantalla('pantalla-retroalimentacion');
@@ -1590,13 +1749,149 @@ function seleccionarCategoria(categoriaId) {
   juego.seleccionarCategoria(categoriaId);
 }
 
-const RUEDA_GIRO_DURACION_MS = 3200;
-const RUEDA_GIRO_VUELTAS_EXTRA = 5;
+/** Debe coincidir con `--rueda-giro-duracion` en el CSS. */
+const RUEDA_GIRO_DURACION_MS = 4200;
+const RUEDA_GIRO_VUELTAS_EXTRA = 3;
+const RUEDA_GANADORA_MS = 1000;
+/** Debe coincidir con la curva de `.rueda-contenedor` en el CSS. */
+const RUEDA_EASING = [0.5, 1, 0.89, 1];
 let rotacionRueda = 0;
+
+/* ---------- Sonido sencillo generado con la Web Audio API ---------- */
+
+let contextoAudio = null;
+let sonidoActivo = true;
+
+function obtenerContextoAudio() {
+  if (!sonidoActivo) return null;
+  const Ctor = window.AudioContext || window.webkitAudioContext;
+  if (!Ctor) return null;
+  try {
+    if (!contextoAudio) contextoAudio = new Ctor();
+    if (contextoAudio.state === 'suspended') contextoAudio.resume();
+    return contextoAudio;
+  } catch (error) {
+    // Sin salida de audio disponible el juego sigue funcionando en silencio.
+    sonidoActivo = false;
+    return null;
+  }
+}
+
+/**
+ * Emite un tono corto con envolvente de decaimiento.
+ * @param {number} inicio segundos en el reloj del contexto de audio
+ */
+function emitirTono(ctx, inicio, frecuencia, duracion, volumen, tipo = 'triangle', frecuenciaFinal = null) {
+  const osc = ctx.createOscillator();
+  const ganancia = ctx.createGain();
+  osc.type = tipo;
+  osc.frequency.setValueAtTime(frecuencia, inicio);
+  if (frecuenciaFinal) osc.frequency.exponentialRampToValueAtTime(frecuenciaFinal, inicio + duracion);
+  ganancia.gain.setValueAtTime(0, inicio);
+  ganancia.gain.linearRampToValueAtTime(volumen, inicio + 0.005);
+  ganancia.gain.exponentialRampToValueAtTime(0.0001, inicio + duracion);
+  osc.connect(ganancia).connect(ctx.destination);
+  osc.start(inicio);
+  osc.stop(inicio + duracion + 0.02);
+}
+
+/** Arranque de partida: barrido corto hacia arriba, como un "allá vamos". */
+function sonarJugar() {
+  const ctx = obtenerContextoAudio();
+  if (!ctx) return;
+  const ahora = ctx.currentTime;
+  emitirTono(ctx, ahora, 320, 0.28, 0.14, 'triangle', 780);
+  emitirTono(ctx, ahora + 0.2, 880, 0.22, 0.12);
+}
+
+/** Respuesta correcta: dos notas ascendentes, brillantes. */
+function sonarAcierto() {
+  const ctx = obtenerContextoAudio();
+  if (!ctx) return;
+  const ahora = ctx.currentTime;
+  emitirTono(ctx, ahora, 659.25, 0.16, 0.16);
+  emitirTono(ctx, ahora + 0.12, 987.77, 0.3, 0.16);
+}
+
+/** Respuesta incorrecta: zumbido grave que cae. */
+function sonarError() {
+  const ctx = obtenerContextoAudio();
+  if (!ctx) return;
+  const ahora = ctx.currentTime;
+  emitirTono(ctx, ahora, 220, 0.18, 0.13, 'sawtooth', 175);
+  emitirTono(ctx, ahora + 0.16, 155, 0.34, 0.13, 'sawtooth', 110);
+}
+
+/** Evalúa una coordenada de la curva de Bézier cúbica en el parámetro s. */
+function bezierEn(s, p1, p2) {
+  const u = 1 - s;
+  return 3 * u * u * s * p1 + 3 * u * s * s * p2 + s * s * s;
+}
+
+/**
+ * Invierte la curva de easing: dado un avance (0..1) devuelve la fracción
+ * de tiempo en que ocurre, para que los "clics" sigan la desaceleración.
+ */
+function tiempoParaAvance(avanceObjetivo, [x1, y1, x2, y2]) {
+  let bajo = 0;
+  let alto = 1;
+  for (let i = 0; i < 24; i += 1) {
+    const medio = (bajo + alto) / 2;
+    if (bezierEn(medio, y1, y2) < avanceObjetivo) bajo = medio;
+    else alto = medio;
+  }
+  return bezierEn((bajo + alto) / 2, x1, x2);
+}
+
+/** Programa un "clic" por cada cuña que pasa bajo el puntero mientras gira. */
+function sonarGiro(gradosTotales, gradosPorCuna, duracionMs) {
+  const ctx = obtenerContextoAudio();
+  if (!ctx) return;
+  const ahora = ctx.currentTime;
+  const cruces = Math.floor(gradosTotales / gradosPorCuna);
+  for (let k = 1; k <= cruces; k += 1) {
+    const fraccionTiempo = tiempoParaAvance((k * gradosPorCuna) / gradosTotales, RUEDA_EASING);
+    emitirTono(ctx, ahora + (fraccionTiempo * duracionMs) / 1000, 950, 0.06, 0.12, 'square');
+  }
+}
+
+/** Pequeño arpegio ascendente al detenerse la rueda. */
+function sonarGanadora() {
+  const ctx = obtenerContextoAudio();
+  if (!ctx) return;
+  const ahora = ctx.currentTime;
+  [523.25, 659.25, 783.99, 1046.5].forEach((frecuencia, i) => {
+    emitirTono(ctx, ahora + i * 0.09, frecuencia, 0.35, 0.16);
+  });
+}
+
+/* ---------- Giro de la rueda ---------- */
+
+/** Muestra el cartel de la categoría ganadora y lo oculta al terminar. */
+function mostrarCategoriaGanadora(categoria, alTerminar) {
+  const cartel = document.getElementById('rueda-ganadora');
+  const envoltura = document.querySelector('.rueda-envoltura');
+  cartel.innerHTML = '';
+  const titulo = document.createElement('span');
+  titulo.className = 'rueda-ganadora-titulo';
+  titulo.textContent = '¡TE TOCA!';
+  const nombre = document.createElement('span');
+  nombre.textContent = categoria.nombre;
+  cartel.append(titulo, nombre);
+  cartel.style.borderColor = categoria.color;
+  envoltura.classList.add('anunciando');
+  cartel.classList.add('visible');
+
+  setTimeout(() => {
+    cartel.classList.remove('visible');
+    envoltura.classList.remove('anunciando');
+    alTerminar();
+  }, RUEDA_GANADORA_MS);
+}
 
 /**
  * Gira la rueda de progreso hasta detenerse en una categoría pendiente
- * elegida al azar, y la selecciona automáticamente al terminar.
+ * elegida al azar, muestra un segundo la ganadora y la selecciona.
  */
 function girarRueda() {
   const estado = juego.obtenerEstado();
@@ -1611,18 +1906,25 @@ function girarRueda() {
   const residuoObjetivo = (360 - anguloCentro) % 360;
   const residuoActual = ((rotacionRueda % 360) + 360) % 360;
   const avance = ((residuoObjetivo - residuoActual) + 360) % 360;
-  rotacionRueda += avance + 360 * RUEDA_GIRO_VUELTAS_EXTRA;
+  const gradosTotales = avance + 360 * RUEDA_GIRO_VUELTAS_EXTRA;
+  rotacionRueda += gradosTotales;
 
-  document.getElementById('btn-girar-rueda').disabled = true;
+  const botonGirar = document.getElementById('btn-girar-rueda');
+  botonGirar.disabled = true;
+  botonGirar.classList.add('girando');
   document.querySelectorAll('#tarjetas-categorias .tarjeta-categoria').forEach((b) => (b.disabled = true));
   ruedaContenedor.style.transform = `rotate(${rotacionRueda}deg)`;
+  sonarGiro(gradosTotales, pasoAngulo, RUEDA_GIRO_DURACION_MS);
 
   setTimeout(() => {
-    seleccionarCategoria(elegida.id);
+    botonGirar.classList.remove('girando');
+    sonarGanadora();
+    mostrarCategoriaGanadora(elegida, () => seleccionarCategoria(elegida.id));
   }, RUEDA_GIRO_DURACION_MS);
 }
 
 function iniciarCarga() {
+  sonarJugar();
   datosPartida = cargarPartida();
   juego.iniciarPartida(datosPartida);
   dibujarRueda(ruedaContenedor, datosPartida.categorias);
@@ -1634,6 +1936,10 @@ function iniciarCarga() {
   void ruedaContenedor.offsetWidth;
   ruedaContenedor.style.transition = '';
 
+  document.getElementById('rueda-ganadora').classList.remove('visible');
+  document.querySelector('.rueda-envoltura').classList.remove('anunciando');
+  document.getElementById('btn-girar-rueda').classList.remove('girando');
+
   mostrarPantalla('pantalla-tablero');
   renderTablero(juego.obtenerEstado(), seleccionarCategoria);
 }
@@ -1643,6 +1949,13 @@ document.getElementById('version-juego').textContent = `v${VERSION_JUEGO}`;
 document.getElementById('btn-jugar').addEventListener('click', iniciarCarga);
 document.getElementById('btn-jugar-de-nuevo').addEventListener('click', iniciarCarga);
 document.getElementById('btn-girar-rueda').addEventListener('click', girarRueda);
+
+document.getElementById('btn-sonido').addEventListener('click', (evento) => {
+  sonidoActivo = !sonidoActivo;
+  const boton = evento.currentTarget;
+  boton.textContent = sonidoActivo ? '🔊 Sonido' : '🔇 Silencio';
+  boton.setAttribute('aria-pressed', String(sonidoActivo));
+});
 
 document.getElementById('btn-como-se-juega').addEventListener('click', () => abrirModal('modal-instrucciones'));
 document.getElementById('btn-cerrar-instrucciones').addEventListener('click', () => cerrarModal('modal-instrucciones'));
