@@ -370,7 +370,7 @@ Todo el cálculo de resultados y el diagnóstico se derivan de `estado.respuesta
 3. **Precargar antes de mostrar el tablero.** Nunca dejar al usuario frente a una pantalla vacía mientras responde el API.
 4. **Respaldo local.** Si el API falla, ofrecer partida con `preguntas-respaldo.json` en lugar de un error terminal.
 5. **Accesibilidad.** Navegación con teclado (1–4 para responder, Enter para continuar), `aria-live` en el bloque de retroalimentación, contraste mínimo 4.5:1.
-6. **Responsive.** Probar en 360 px de ancho. La rueda pasa a barra de progreso horizontal por debajo de 480 px.
+6. **Responsive.** Probar en 360 px de ancho. La rueda pasa a barra de progreso horizontal por debajo de 480px.
 7. **Sonido opcional y silenciado por omisión.** Un sitio académico que emite sonidos sin aviso genera mala impresión.
 8. **Validación del puntaje en el servidor.** El puntaje llega desde el cliente y es manipulable. El rango 0–6000 y las reglas de coherencia de la sección 5.2 son el control mínimo.
 
